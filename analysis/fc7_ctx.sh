@@ -29,6 +29,7 @@ if [ ! -f $CERTS/FiveAxioms/FC/T$S/A/DT.olean ] || [ "${FC7_REBUILD_D:-0}" = 1 ]
   for m in $(cd FiveAxioms/FC/T$S/A && ls D_nRa_*.lean D_nPR_*.lean D_sR_*.lean D_nEt_*.lean 2>/dev/null | sed 's/.lean$//') \
       D_nRa D_nPR D_sR D_nEt DT; do comp $T.A.$m; done
 fi
+[ -f $CERTS/FiveAxioms/FC/KFwdN.olean ] || comp FiveAxioms.FC.KFwdN   # Es_of_none (fallback positions)
 if [ ! -f $CERTS/FiveAxioms/FC/T$S/KW2.olean ]; then
   (cd .. && FC7_SEED=$S .venv/bin/python analysis/fc7_atoms.py --only KW2) >/dev/null
   comp $T.KW2
@@ -42,7 +43,9 @@ for tag in "$@"; do
     for r in 0 1 2 3; do echo $T.C.X${tag}${part}r$r; done | xargs -P "$JOBS" -I{} bash -c 'comp {}'
     comp $T.C.X${tag}${part}
   done
-  for k in $(seq 0 $((n - 1))); do echo $T.C.X${tag}P$k; done | xargs -P "$JOBS" -I{} bash -c 'comp {}'
+  # chunks interleaved light/heavy (0, n-1, 1, n-2, ...): late positions peak at about 7 GB, early ones at about 4 GB
+  for k in $(python3 -c "n=$n; print(*[x for j in range((n+1)//2) for x in dict.fromkeys((j, n-1-j))])"); do
+    echo $T.C.X${tag}P$k; done | xargs -P "$JOBS" -I{} bash -c 'comp {}'
   comp $T.C.X$tag
   A=.lake/Ctx7Audit.lean
   { echo "import $T.C.X$tag"

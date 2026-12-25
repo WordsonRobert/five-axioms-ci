@@ -344,3 +344,82 @@ supersedes nothing in A9; A9 step 2 (seeds 1–4 kernel builds) continues in par
   - Condition 2 is done (review sheet §3b).
   - Condition 3: the table is in `explain/FC_NET_TABLE.md`, sent with `fiveax/models/attn_only.py`.
   - Condition 1: registration waits for the E_s Lean evaluator and the V_s data files (FC6). Nothing is registered yet.
+
+### FC-PUBLIC-1 (2026-12-25): public record of the FC history before DECISION look 1 (HA-009)
+- Published by the author as a GitHub Release of the public repository:
+  https://github.com/WordsonRobert/five-axioms/releases/tag/fc-history-2026-12-25 (tag on 8064f3d, the public `main`).
+- Asset `fc-history-8691f9e.bundle`, 23,236,834 bytes, SHA-256 `ac4dfe185b5fd87d4adc9447155ed00b1603ab54d50e3a97dea616e483546c32`;
+  server-side upload time (Last-Modified of the release asset) **2026-12-25 16:26:37 UTC**.
+- Contents: the exact local history after 8064f3d through HEAD **`8691f9e8d6e5db9b157e728b2d734c5654ae8422`**, including the FC0
+  pre-registration commit **`2f7b392ec00b742aaf5bc0c5c2e25aa8a79f5c0f`** (DECISION seeds h_k, FC_PREREG §5).
+- Verified by the agent (2026-12-25 16:32 UTC): the asset downloaded from the release has the SHA-256 above; the same bundle
+  fetched into a fresh clone of the public repository contains 2f7b392 and 8691f9e (checked before upload, identical bytes).
+- Why a bundle: commit 81b905a (before FC0) holds a 234,877,040-byte log, above GitHub's 100 MiB file limit; rewriting
+  history would change the FC0 SHA. No DECISION sample had been drawn (no `results/decision_ledger.jsonl`).
+
+### FC-ISTAR-1 (2026-12-25): author's I* rule for DECISION look 1 (decision (b))
+- Rule, quoted from the author: "if the l2b56-kernel CI run CI-checks a0_l2b_56, look 1 uses I* = 56; if it fails, I* = 30."
+- The run is WordsonRobert/five-axioms-ci, workflow l2b56-kernel, run #1 (snapshot bf6746a of 8691f9e), dispatched about 16:31 UTC.
+- "CI-checked" means: the assemble job builds FiveAxioms.L2B.Main56 and prints only [propext, Classical.choice, Quot.sound]
+  for FiveAxioms.L2B.K56.a0_l2b_56. Runner-built oleans are not trusted, so this is not a gold kernel check.
+- Outcome: PENDING. It is appended here when the run finishes and before any DECISION sample is drawn.
+
+### FC-PIN-2 (2026-12-25): pin the full generic dependency closure of E_s before look 1 (HA-011)
+- Applied under explicit author authorisation.
+- The transitive local import closure of FC/T0/EDef and FC/T1/EDef has 82 files. 55 were already protected; the other 27 were
+  added to tools/gates/protected.txt as exact paths:
+  FCDefs, Explain, FC/{Box, Core, EAlg, EChk, EFwd, EIv, ESc, GAlg, GChk, GSem, Glue, HSem, Iv, LNf, LP, MatL, OpNorm,
+  PChk, RChk, Score, TabChk, Tail, VChk, VRow, VSem}.lean.
+- The only external dependency is Mathlib, which is pinned by the protected lake-manifest.json and lean-toolchain.
+- The files were made read-only and the hashes refreshed: FROZEN.sha256 went from 318 to 345 files (G1 OK).
+- FC-ISTAR-1 outcome (2026-12-25 18:33 UTC): run #1 CI-checked a0_l2b_56.
+  - The assemble job built FiveAxioms.L2B.Main56.
+  - axioms.txt lists only [propext, Classical.choice, Quot.sound] for FiveAxioms.L2B.K56.a0_l2b_56.
+  - All 597 kernel modules exited 0 with none rebuilt at assembly.
+  - The 581 source hashes match the local tree.
+  - Evidence: results/explain/ci/l2b56-run1/.
+  - **Per the author's rule, look 1 uses I* = 56.** No DECISION sample has been drawn.
+
+### FC-LOOK1-PLAN (2026-12-25): how DECISION look 1 is run, written before any look-1 sample is drawn
+- **Author's instruction**, quoted: "GO for look 1. Run it exactly as pre-registered in FC_PREREG, no deviations."
+  - Parameters as stated by the author: k = 1, h_1 = SHA-256(FC0 ‖ "FC-look" ‖ 1), I* = 56 (FC-ISTAR-1), α₁ = 0.01, design seeds 0 and 1, n = 10,000 pairs per seed.
+  - GO iff the Clopper–Pearson lower bound is > 0.80 on both seeds.
+  - "Coverage uses the frozen E via e_mirror.py."
+  - "Do NOT draw the look-1 sample until I confirm the push."
+- **E for coverage.** The Lean evaluator E_s (FC/T<s>/EDef.lean, pinned; the bound FC-T1 certifies) through its exact transliteration
+  fiveax/fc/e_mirror.py, per the author. dsl.py is not used for the DECISION.
+- **Readings of FC_PREREG §5.** None of these is a choice among outcomes; each was fixed and recorded before the draw.
+  - (a) The position draw is `default_rng(int(h_1[8:24], 16) + seed).choice(clean, size=10000)`. The same numbers come from a
+    per-document `integers` or `choice` loop (checked with numpy 2.5.5, tests/test_fc_look.py). At I* = 56, clean = {1, …, 56} for
+    seeds 0 and 1.
+  - (b) Documents are `universe.corpus(cfg, 10000, stream = 1_000_000 + int(h_1[:8], 16))`. The universe config is identical for
+    seeds 0–4, so the documents are the same for every seed.
+  - (c) The sample hash in the ledger is the SHA-256 of canonical JSON {look, seed, stream, istar, pos, tokens}.
+  - (d) The ledger receives an I* entry before the first draw, then a draw entry per seed before any E is evaluated. A rerun of
+    identical code on an identical sample (sample hash checked) is logged as a "rerun" entry. A different sample is refused.
+  - (e) Covered means E ≤ 1/2, compared exactly as rationals. The lower bound is the exact one-sided Clopper–Pearson bound
+    `beta.ppf(α, k, n − k + 1)`, and GO needs it strictly above 0.80.
+  - (f) Reported, but not part of the GO rule:
+    - violations, where err = max_y |cgap(net, M′₂)_y| in float64 (M′₂ with the stored V_s, matching analysis/fc2_m2.py
+      exactly), compared with float(E) with no tolerance;
+    - the fallback rate (E = Bfb).
+  - (g) FC7 audit, "64 contexts per seed, picked by h_1": documents 0 … 63 of the look-1 stream, which is determined by h_1. The
+    same 64 documents are used for both seeds, at all positions 1 … 56. "Equals twin E exactly as rationals" means equality with
+    e_mirror, the exact transliteration of the Lean evaluator. This is the FC6 design (DECISIONS 2026-12-24); differences from
+    dsl.py are reported separately as diagnostics.
+- **Engineering before the look.** None of it changes E or any pinned file, and all of it was tested on DIAGNOSTICS stream 8 only.
+  - The FC7 generator assumed Epos ≠ none. On stream 8, about 30% of contexts have a position in 1 … 56 where E falls back
+    to Bfb, almost always because `0 < Q.sxl.lo` fails.
+  - Added `FC/KFwdN.lean` (`Es_of_none`, standard axioms) and the fallback branch in analysis/fc7_ctx.py, which proves
+    `posOKm … = false` with `decide +kernel`.
+  - Split the readout maximum `t_max` into 8 per-token kernel decisions (`t_G0` … `t_G7`) joined by `max'_image_congr`
+    (KFwdN.lean). As one decision, chunks at positions 52–56 peaked at 14 GB and were killed on the 15 GB container; split,
+    the peak is 7.1 GB. Same statement, same kernel check.
+  - Added the look-k context source (`--look k --doc d`).
+  - Added the CI pipeline .github/workflows/fc7-audit.yml (analysis/fc7_ci.{py,sh}). It has a `diag` mode, a stream-8 dry run
+    that must pass before look 1.
+- **Order after the author confirms the push:**
+  1. the coverage draw and evaluation (analysis/fc_look.py --look 1 --seeds 0 1, local);
+  2. the author dispatches fc7-audit in mode look1 on five-axioms-ci;
+  3. the agent reads the results branch.
+  No pinned file changes until the verdict.

@@ -541,3 +541,26 @@ Quoted from the author's message:
 - FC_PREREG §1: I* = 56 only if `a0_l2b_56` is CI-checked before DECISION look 1 is drawn.
 - Alternatives: regenerate the whole tree at N = 56 (about 20 CPU-h more, no gain); 3-row RS chunks with a row-57 check
   (depends on hint data the statement does not need).
+
+## 2026-12-25: author decisions (recorded under the author's name)
+- I* decision (b), quoted: "if the l2b56-kernel CI run CI-checks a0_l2b_56, look 1 uses I* = 56; if it fails, I* = 30. Write this rule and the outcome into the ledger/AMENDMENTS when the result arrives." The rule is recorded as AMENDMENTS FC-ISTAR-1; the outcome will be added there when the run finishes.
+- Not written to results/decision_ledger.jsonl: that file holds DECISION draws, and its absence is the public "no sample drawn" marker (FC-PUBLIC-1). The ledger's first entry, made at look 1, will cite FC-ISTAR-1 and the I* value.
+- The author authorised pinning the full dependency closure of E_s (HA-011); applied as AMENDMENTS FC-PIN-2 (27 files, manifest 345).
+- The FC7 audit and look 1 stay on hold until the author says go.
+
+### FC7 pre-look engineering (2026-12-25, before any look-1 draw)
+- **What:**
+  - FC7 generator fallback branch (`Es_of_none`).
+  - Per-token split of `t_max` (`max'_image_congr`), with chunks interleaved light/heavy.
+  - Look-k context source.
+  - CI workflow fc7-audit (modes diag, look1; optional reuse of a same-commit prerequisite run).
+  - DECISION script analysis/fc_look.py, with tests/test_fc_look.py.
+- **Why:**
+  - About 30% of stream-8 contexts have a fallback position in 1 … 56, where the old generator would crash.
+  - The single `t_max` decision peaked at 14 GB at i ≥ 52; split per token, the peak is 7.1 GB, which fits 2 jobs on a
+    16 GB runner.
+- **Alternatives rejected:**
+  - Restricting the audit to positions without fallback: it changes "all positions 1 … I*".
+  - One job per runner: doubles the wall time.
+  - Running locally: about 150 CPU-h on 4 cores, roughly 40 h.
+- None of this touches E, dsl.py or any of the 345 pinned files. The readings are recorded in AMENDMENTS FC-LOOK1-PLAN.

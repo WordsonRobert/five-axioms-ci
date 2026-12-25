@@ -1,0 +1,238 @@
+# FC7 kernel audit (FC_PREREG §5): for 64 contexts per design seed, Lean's E_s (FC/T<s>/EDef.lean) at every position 1 .. I* = 56
+# is kernel-evaluated and must equal the mirror value (fiveax/fc/e_mirror.py) exactly as a rational.
+#   mode diag:  DIAGNOSTICS dry run on stream-8 contexts (analysis/fc7_ci.py DIAG_DOCS); no DECISION data is touched
+#   mode look1: the FC7 audit contexts of DECISION look 1 (analysis/fc_look.py audit_docs: documents 0 .. 63 of the look-1 stream)
+# Every job first checks the 345 pinned files against ci/FROZEN.sha256. Stages: fc6 (FC6 tree per seed), fc7 (FC7 seed
+# stages per seed), ctx (2 seeds x 32 shards), assemble (summary, push to ci/fc7-<mode>-results-<run id>).
+# Runner oleans are untrusted (FC_PREREG §6): the result is labelled "CI-checked".
+name: fc7-audit
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "diag (stream-8 dry run) or look1 (DECISION look 1 audit contexts)"
+        required: true
+        default: diag
+        type: choice
+        options: [diag, look1]
+      prep_run_id:
+        description: "optional: run id of an earlier successful fc7-audit run on the same commit; its fc7-s* trees are reused"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fc7-audit
+  cancel-in-progress: false
+env:
+  NSH: 32
+  PY: .venv/bin/python
+jobs:
+  fc6:
+    if: inputs.prep_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: FC6 tree of seed ${{ matrix.seed }}
+        run: bash analysis/fc7_ci.sh fc6 ${{ matrix.seed }}
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out; cp kbuild.out out/kbuild-fc6-s${{ matrix.seed }}.out 2>/dev/null || true
+          cp results/explain/fc6-certs.txt out/fc6-certs-s${{ matrix.seed }}.txt 2>/dev/null || true
+          tar --zstd -cf out/build.tar.zst -C lean/.lake build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fc6-s${{ matrix.seed }}
+          path: out
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-fc6-s${{ matrix.seed }}
+          path: out/*.txt
+          retention-days: 30
+  fc7:
+    needs: fc6
+    if: inputs.prep_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: fc6-s${{ matrix.seed }}
+          path: in
+      - name: Install the FC6 tree
+        run: tar --zstd -xf in/build.tar.zst -C lean/.lake && rm in/build.tar.zst
+      - name: FC7 seed stages of seed ${{ matrix.seed }}
+        run: bash analysis/fc7_ci.sh fc7 ${{ matrix.seed }}
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out; cp results/explain/fc7-certs-s${{ matrix.seed }}.txt out/ 2>/dev/null || true
+          echo "${{ github.sha }}" > out/prep_sha.txt
+          tar --zstd -cf out/build.tar.zst -C lean/.lake build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fc7-s${{ matrix.seed }}
+          path: out
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-fc7-s${{ matrix.seed }}
+          path: out/*.txt
+          retention-days: 30
+  ctx:
+    needs: fc7
+    if: always() && (needs.fc7.result == 'success' || (needs.fc7.result == 'skipped' && inputs.prep_run_id != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Contexts of this shard
+        id: list
+        run: |
+          python3 -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          n=$(PYTHONPATH=.:analysis .venv/bin/python analysis/fc7_ci.py contexts ${{ inputs.mode }} ${{ matrix.seed }} ${{ matrix.shard }} $NSH | grep -c . || true)
+          echo "n=$n" >> "$GITHUB_OUTPUT"; echo "$n contexts"
+      - name: Disk space
+        if: steps.list.outputs.n != '0'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Lean
+        if: steps.list.outputs.n != '0'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        if: steps.list.outputs.n != '0'
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        if: steps.list.outputs.n != '0' && inputs.prep_run_id == ''
+        with:
+          name: fc7-s${{ matrix.seed }}
+          path: in
+      - uses: actions/download-artifact@v4
+        if: steps.list.outputs.n != '0' && inputs.prep_run_id != ''
+        with:
+          name: fc7-s${{ matrix.seed }}
+          path: in
+          run-id: ${{ inputs.prep_run_id }}
+          github-token: ${{ github.token }}
+      - name: Install the seed tree (a reused tree must come from the same commit)
+        if: steps.list.outputs.n != '0'
+        run: |
+          test "$(cat in/prep_sha.txt)" = "${{ github.sha }}" || { echo "prep tree from commit $(cat in/prep_sha.txt), not ${{ github.sha }}"; exit 1; }
+          tar --zstd -xf in/build.tar.zst -C lean/.lake && rm in/build.tar.zst
+      - name: Contexts (generate with I* = 56, kernel-check, audit axioms)
+        if: steps.list.outputs.n != '0'
+        run: |
+          rm -rf results/explain/fc7-ctx; mkdir -p results/explain/fc7-ctx
+          bash analysis/fc7_ci.sh ctx ${{ matrix.seed }} ${{ inputs.mode }} ${{ matrix.shard }} $NSH
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out/fc7-ctx; cp results/explain/fc7-ctx/* out/fc7-ctx/ 2>/dev/null || true
+          cp ctx-times.txt out/ctx-times-s${{ matrix.seed }}-${{ matrix.shard }}.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ctx-s${{ matrix.seed }}-${{ matrix.shard }}
+          path: out
+          retention-days: 30
+  assemble:
+    needs: ctx
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ctx-*
+          path: ctxs
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: log-*
+          path: stages
+      - name: "Summary (every context has E1 .. E56, statement value = mirror value, standard axioms)"
+        run: |
+          python3 -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          # only this run's context outputs count: drop any committed local ones first
+          rm -rf results/explain/fc7-ctx; mkdir -p results/explain/fc7-ctx ci_out
+          cp ctxs/fc7-ctx/* results/explain/fc7-ctx/ 2>/dev/null || true
+          PYTHONPATH=.:analysis .venv/bin/python analysis/fc7_ci.py summary ci_out ${{ inputs.mode }} | tee ci_out/summary.txt || echo "SUMMARY FAILED" | tee -a ci_out/summary.txt
+      - name: Push results to ci/fc7-${{ inputs.mode }}-results
+        if: always()
+        run: |
+          echo "${{ inputs.prep_run_id }}" > ci_out/prep_run_id 2>/dev/null || true
+          mkdir -p ci_out/fc7-ctx ci_out/stages
+          cp ctxs/fc7-ctx/* ci_out/fc7-ctx/ 2>/dev/null || true
+          cp ctxs/ctx-times-*.txt ci_out/ 2>/dev/null || true
+          find stages -name "*.txt" -exec cp {} ci_out/stages/ \; 2>/dev/null || true
+          sha256sum analysis/fc7_ci.py analysis/fc7_ci.sh analysis/fc7_ctx.py analysis/fc7_ctx.sh analysis/fc_look.py \
+            lean/FiveAxioms/FC/KFwdN.lean > ci_out/code.sha256
+          cp ci/SOURCE ci_out/ 2>/dev/null || true
+          echo "${{ github.sha }}" > ci_out/source_sha; echo "${{ inputs.mode }}" > ci_out/mode
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          B="ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}"
+          git checkout --orphan "$B"; git rm -rfq --cached .
+          git add -f ci_out; git commit -qm "CI FC7 audit (${{ inputs.mode }}) results for ${{ github.sha }}"
+          git push origin "$B"
+          grep -q "ALL_OK True" ci_out/summary.txt

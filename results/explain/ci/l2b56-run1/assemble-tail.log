@@ -1,0 +1,60 @@
+warning: FiveAxioms/L2BGlue.lean:287:29: This simp argument is unused:
+  Mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:287:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:412:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FiveAxioms/L2BGlue.lean:523:25: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:538:16: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FiveAxioms/L2BGlue.lean:591:20: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:629:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:825:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:828:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:863:10: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:866:10: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [6885/6890] Built FiveAxioms.A8.Main (863ms)
+✔ [6887/6890] Built FiveAxioms.L2B.Main (1.1s)
+✔ [6889/6890] Built FiveAxioms.L2B.Main56 (1.1s)
+Build completed successfully (6890 jobs).

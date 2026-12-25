@@ -209,3 +209,19 @@ Files: results/explain/fc1-ceiling-s{0,1}.json, script analysis/fc1_ceiling.py.
 - HA-010 (free compute): public CI repo + GitHub Actions (4 vCPU / 16 GB runners, free for public repos).
 - CX3: K56 modules + Main56 generated; N = 32 test of the same generator proved `a0_l2b_32` locally (19 modules,
   ~2 CPU-h, peaks 4.7–6.5 GB). Commands: `python3 analysis/x_l2b_kmods56.py [N]`; build via `lake build FiveAxioms.L2B.K32.<m>`.
+
+## 2026-12-25: CX3 result: a0_l2b_56 CI-checked (I* = 56)
+- l2b56-kernel run #1 on five-axioms-ci: 20 shards passed in 1h11m–1h43m each; assemble passed.
+- 580 kernel modules plus 17 A8 modules, 15,017 kernel theorems, 39.4 CPU-h, peak 6.2 GB.
+- Axioms are the standard three only, and the source hashes match the local tree.
+- Recorded in AMENDMENTS FC-ISTAR-1 (I* = 56). Evidence is in results/explain/ci/l2b56-run1/. A gold rebuild on a trusted machine is still pending.
+
+## 2026-12-25: FC7 look-1 preparation (Step 1 of the author's GO; no draw)
+- Added analysis/fc_look.py, the DECISION script (FC_PREREG §5), with 7 unit tests on a fake FC0.
+- Added the FC7 generator fallback branch (Es_of_none) and the per-token t_max split (peak 14 GB → 7.1 GB).
+- Added the CI workflow fc7-audit (diag / look1).
+- Local checks:
+  - stream-8 doc 3, seed 0, at I* = 56: E1 … E56 with standard axioms (2529 s wall-clock, 2 jobs);
+  - doc 18 at imax 30: the fallback at position 24 is proved `= Bfb`, standard axioms;
+  - the summary parser reads both correctly.
+- The pre-draw readings are in AMENDMENTS FC-LOOK1-PLAN. The 345 pinned files are unchanged since d5d67bf.

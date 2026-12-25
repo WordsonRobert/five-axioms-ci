@@ -360,6 +360,7 @@ Finish a0_l2b_30 (local run in progress; GitHub shards via HA); nanoda pilot; go
 ## CX3 | status: TODO | prio: 2 | deps: CX2 | kind: lean | frozen: no
 L2-B N = 56 under FC-A1 (<= 150 CPU-h external): generate modules, CI-check, gold.
 - 2026-12-25: modules generated: `analysis/x_l2b_kmods56.py` → `L2B/K56/*` (235 modules, 9,700 kernel theorems) and `L2B/Main56.lean` (`a0_l2b_56`), reusing the proved N = 30 tree (DECISIONS "CX3 design"). Code path tested at N = 32 locally (`a0_l2b_32` proved, standard axioms; `results/explain/l2b-k32-test.txt`). CI workflow `.github/workflows/l2b56-kernel.yml` for the public CI repo (HA-010). Remaining: CI run (author pushes the CI repo and dispatches), then gold.
+- 2026-12-25: CI-checked in five-axioms-ci run 51814981067: all 597 modules passed; a0_l2b_56 uses only the standard axioms; source hashes match (results/explain/ci/l2b56-run1). Acceptance needs a gold build on a trusted machine, so the status stays TODO.
 
 ## CX4 | status: TODO | prio: 3 | deps: CX2 | kind: infra | frozen: no
 X-REG patches for A8 seed instances, a0_l2b_30, a0_l2b_56, FC-T1-s; queue HA.

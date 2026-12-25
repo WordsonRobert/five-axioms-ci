@@ -53,7 +53,7 @@ a0_l2b_30, A8 instances, FC tables | verify: `results/gold/*.json` produced by g
   `freeze.py freeze` → 318 files, `freeze.py verify` → OK G1 (318 files). Before the change: OK G1 (269 files); the only
   differences were the 49 new files, `lean/lakefile.toml` and `tools/gates/protected.txt`.
 
-### HA-009 (2026-12-25): publish the local history (prerequisite (1) of HA-007)
+### HA-009 (2026-12-25): publish the local history (prerequisite (1) of HA-007) — DONE (release fc-history-2026-12-25, asset uploaded 16:26:37 UTC, hash verified; explain/AMENDMENTS.md FC-PUBLIC-1)
 - **Why not `git push`:** commit 81b905a (the first commit after the public 8064f3d, before the FC0 pre-registration commit
   2f7b392) adds `results/explain/xreg-comparator-generic.log`, 234,877,040 bytes. GitHub (and GitLab Free) reject any push
   whose history contains a file over 100 MiB. Removing it means rewriting history, which changes the FC0 SHA from which the
@@ -75,7 +75,7 @@ a0_l2b_30, A8 instances, FC tables | verify: `results/gold/*.json` produced by g
   release URL and published_at go into explain/AMENDMENTS.md before look 1.
 - unblocks: HA-007 prerequisite (1). verify: as above.
 
-### HA-010 (2026-12-25): free external compute: a public CI repository for kernel runs (CX3; later FC7)
+### HA-010 (2026-12-25): free external compute: a public CI repository for kernel runs (CX3; later FC7) — DONE by author (WordsonRobert/five-axioms-ci, snapshot bf6746a of 8691f9e; l2b56-kernel run #1 dispatched ~16:31 UTC); result: a0_l2b_56 CI-checked (results/explain/ci/l2b56-run1)
 - GitHub Actions gives public repositories free standard runners (4 vCPU, 16 GB, 6 h per job, 20 concurrent jobs) with no
   minute limit. The existing `.github/workflows/l2b-kernel.yml` (20 shards) is the template.
 - The main history cannot be pushed (HA-009), so the agent prepares a **separate public repo** `five-axioms-ci` whose
@@ -85,3 +85,5 @@ a0_l2b_30, A8 instances, FC tables | verify: `results/gold/*.json` produced by g
   `git clone <snapshot bundle from the agent> five-axioms-ci && cd five-axioms-ci && git remote set-url origin https://github.com/WordsonRobert/five-axioms-ci && git push -u origin main`,
   then Actions → the workflow → "Run workflow".
 - verify (agent): read the workflow run and its results branch on the public CI repo (read-only fetch).
+
+### HA-011 (2026-12-25): pin the E_s dependency closure — DONE (applied under explicit author authorisation; AMENDMENTS FC-PIN-2; 27 files; FROZEN 345)

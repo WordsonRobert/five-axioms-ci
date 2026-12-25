@@ -1,0 +1,11 @@
+# CX3: CI kernel check of a0_l2b_56 (l2b56-kernel run #1)
+- Run: WordsonRobert/five-axioms-ci, workflow l2b56-kernel, run id 51814981067.
+- Snapshot bf6746aa8a778cc8cc6e40b26a6486884d5e5bb3, which is the tree of local commit 8691f9e minus the large comparator log.
+- Results branch: ci/l2b56-results-51814981067, commit 41544ff0adfa5ad829156d9b6780add3ef57cec6, read 2026-12-25 18:33 UTC.
+- Files here are copied from that branch: ci_out/ minus the full assemble.log, whose tail is kept in assemble-tail.log.
+- Agent checks:
+  - sources.sha256 (581 files) matches the local tree;
+  - kbuild_all.out has 597 modules, all EXIT 0, none duplicated (345 K, 235 K56, 17 A8);
+  - the assemble log rebuilt no L2B.K or L2B.K56 module;
+  - axioms.txt: `a0_l2b_56 : X.L2Stmt L2B.D0.θ A8.D0.lam L2B.D0.dhat 56` depends on [propext, Classical.choice, Quot.sound].
+- Status: CI-checked. The oleans were built on runners, which are not trusted builders, so this is not a gold kernel check.

@@ -385,10 +385,9 @@ def split_A(tag: str, src: str) -> dict[str, str]:
 
 
 # ------------------------------------------------------------------------------------------------------------------
-def gen_pos(i: int, c: list[int], D: em.EIn, F: em.Fwd, C: em.ECtx, rq: list) -> tuple[str, int]:
+def gen_pos(i: int, c: list[int], D: em.EIn, F: em.Fwd, C: em.ECtx, rq: list) -> tuple[str, int | None]:
     Q = em.mkPQ(P, D, F, C, c, i)
-    v = em.Epos(P, rq, D, F, C, c, i)[0]
-    assert v is not None
+    v = em.Epos(P, rq, D, F, C, c, i)[0]      # None: a posOK flag fails and Es is the fallback Bfb (proved via Es_of_none)
     sc = [em.scI(P, D, F, C, c, i, j) for j in range(T)]
     rv = em.rvI(P, D, F, c, i)
     am = F.am[i]
@@ -458,8 +457,7 @@ theorem t_rho2 : (Iv.mul 64 (divI 64 (Iv.mul 64 (ptI Ql.Lab) (mulQ (ptI Ql.nPD) 
       (divI 64 (Iv.mul 64 (ptI Ql.nPD) (ptI Ql.nPD)) (Iv.mul 64 Ql.ssum (natPt 64 64))) = Ql.rho2 := by decide +kernel
 theorem t_sy64 : Iv.mul 64 (Fl.ly ii).sg (natPt 64 64) = Ql.sy64 := by decide +kernel
 theorem t_m : ∀ t : Fin 8, mI W.θ0 Fl ii t = mv t := by decide +kernel
-theorem t_pos : posOKm 64 DT Fl Cl cc ii mv Ql = true := by decide +kernel
-theorem t_max : (Finset.univ.image (GtIm 64 Fl Cl ii mv Ql)).max' (Finset.univ_nonempty.image _) = {v} := by decide +kernel
+{{TPOS}}
 theorem hQ : mkPQ {E} = Ql := by
   have h1 : (mkPQ {E}).sp = Ql.sp := funext fun j => by rw [pq_sp, t_sc]; rfl
   have h2 : (mkPQ {E}).rp = Ql.rp := funext fun j => by rw [pq_rp, t_sc, t_rv]; rfl
@@ -483,16 +481,37 @@ theorem hQ : mkPQ {E} = Ql := by
   have h19 : (mkPQ {E}).rho2 = Ql.rho2 := by rw [pq_rho2]; simp only [h12, h17, h18]; exact t_rho2
   have h20 : (mkPQ {E}).sy64 = Ql.sy64 := by rw [pq_sy64, t_sy64]
   exact PQ.ext' h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20
-theorem epos : Epos 64 W.θ0 DT Fl Cl cc ii = some ({v}) := by
-  rw [Epos_m 64 DT Fl Cl cc ii mv W.θ0 t_m Ql hQ, t_max]; simp [t_pos]
+{{EPOS}}
 end P{i}
 """
+    if v is not None:
+        # t_max one token at a time: a single `decide` over all 8 tokens peaked at 14 GB at i = 55, 56 (7 GB without it)
+        g = [em.GtI(P, rq, F, C, Q, i, t) for t in range(8)]
+        assert max(g) == v
+        arms = "\n".join(f"  | ⟨{t}, _⟩ => exact t_G{t}" for t in range(8))
+        tpos = (f"theorem t_pos : posOKm 64 DT Fl Cl cc ii mv Ql = true := by decide +kernel\n"
+                + "".join(f"theorem t_G{t} : GtIm 64 Fl Cl ii mv Ql ({t} : Fin 8) = {g[t]} := by decide +kernel\n" for t in range(8))
+                + f"def gL : List ℤ := {il(g)}\n"
+                + f"theorem t_Gf : GtIm 64 Fl Cl ii mv Ql = fun t : Fin 8 => gL.getD t.val 0 := by\n  funext t\n  match t with\n{arms}\n"
+                + "  | ⟨_ + 8, h⟩ => exact absurd h (by omega)\n"
+                + f"theorem t_max : (Finset.univ.image (GtIm 64 Fl Cl ii mv Ql)).max' (Finset.univ_nonempty.image _) = {v} := by\n"
+                + "  rw [max'_image_congr t_Gf]; decide +kernel")
+        epos = (f"theorem epos : Epos 64 W.θ0 DT Fl Cl cc ii = some ({v}) := by\n"
+                f"  rw [Epos_m 64 DT Fl Cl cc ii mv W.θ0 t_m Ql hQ, t_max]; simp [t_pos]")
+    else:
+        tpos = "theorem t_pos : posOKm 64 DT Fl Cl cc ii mv Ql = false := by decide +kernel"
+        epos = ("theorem epos : Epos 64 W.θ0 DT Fl Cl cc ii = none := by\n"
+                "  rw [Epos_m 64 DT Fl Cl cc ii mv W.θ0 t_m Ql hQ]; simp [t_pos]")
+    s = s.replace("{TPOS}", tpos).replace("{EPOS}", epos)
     return s, v
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stream8", type=int, required=True, help="DIAGNOSTICS stream-8 document index")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--stream8", type=int, help="DIAGNOSTICS stream-8 document index")
+    src.add_argument("--look", type=int, help="DECISION look k (FC7 audit): the context is document --doc of the look-k stream")
+    ap.add_argument("--doc", type=int, help="document index in the look-k stream (with --look)")
     ap.add_argument("--imax", type=int, default=30)
     ap.add_argument("--chunk", type=int, default=3)
     args = ap.parse_args()
@@ -500,9 +519,16 @@ def main() -> None:
     from fiveax.data import universe
     cfg = yaml.safe_load(open(ROOT / "explain/checkpoints/a0-s0/config.yaml"))
     u = universe.UniverseConfig(**cfg["universe"])
-    X = universe.corpus(u, args.stream8 + 1, stream=8)[0][:, :T]
-    c = [int(t) for t in X[args.stream8]]
-    tag = f"s8d{args.stream8}"
+    if args.look is not None:
+        import fc_look
+        assert args.doc is not None and args.doc in fc_look.audit_docs(args.look), "--doc must be an FC7 audit document"
+        stream, doc = fc_look.look_stream(args.look), args.doc
+        tag = f"L{args.look}d{doc}"
+    else:
+        stream, doc = 8, args.stream8
+        tag = f"s8d{doc}"
+    X = universe.corpus(u, doc + 1, stream=stream)[0][:, :T]
+    c = [int(t) for t in X[doc]]
     th, V0 = em.load_theta(SEED)
     D = em.load_D(SEED, th)
     A = em.mkAtoms(P, th, V0, SQD)
@@ -514,12 +540,13 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for nm, s in gen_A(tag, c, A, F, C, D).items():
         (out / f"{nm}.lean").write_text(seedify(s))
-    vals: dict[int, int] = {}
+    vals: dict[int, int | None] = {}
     pos = list(range(1, args.imax + 1))
     chunks = [pos[k:k + args.chunk] for k in range(0, len(pos), args.chunk)]
     for ci, ch in enumerate(chunks):
         body = [f"""import {NS}.C.X{tag}C
 import FiveAxioms.FC.KPQ
+import FiveAxioms.FC.KFwdN
 
 /-! FC7, seed 0, context {tag}: `Epos` at positions {ch[0]} … {ch[-1]} (generated by analysis/fc7_ctx.py). -/
 
@@ -535,7 +562,7 @@ set_option maxRecDepth 200000
         body.append(f"\nend {NS}.C.X{tag}\n")
         (out / f"X{tag}P{ci}.lean").write_text(seedify("".join(body)))
     bfb = em.Bfb(th)
-    fin = [f"import {NS}.C.X{tag}P{ci}\n" for ci in range(len(chunks))]
+    fin = [f"import {NS}.C.X{tag}P{ci}\n" for ci in range(len(chunks))] + ["import FiveAxioms.FC.KFwdN\n"]
     fin.append(f"""
 /-! FC7, seed 0, context {tag}: the kernel-evaluated `Es` at positions 1 … {args.imax} (generated by analysis/fc7_ctx.py). -/
 
@@ -544,15 +571,21 @@ namespace {NS}.C.X{tag}
 {OPEN}
 """)
     for i in pos:
+        if vals[i] is None:
+            fin.append(f"""theorem E{i} : Es 64 W.θ0 W.V0 8 D0 cc ({i} : Fin 63) = Bfb W.θ0 := by
+  rw [← DT_eq]; exact Es_of_none W.θ0 W.V0 8 DT cc ({i} : Fin 63) t_atomsOK Fl hF hOK Cl hC P{i}.epos
+""")
+            continue
         fin.append(f"""theorem E{i} : Es 64 W.θ0 W.V0 8 D0 cc ({i} : Fin 63) = min ((({vals[i]} : ℤ) : ℚ) / 2 ^ 64) (Bfb W.θ0) := by
   rw [← DT_eq]; exact Es_of W.θ0 W.V0 8 DT cc ({i} : Fin 63) t_atomsOK Fl hF hOK Cl hC {vals[i]} P{i}.epos
 """)
     fin.append(f"\nend {NS}.C.X{tag}\n")
     (out / f"X{tag}.lean").write_text(seedify("".join(fin)))
-    res = {"seed": SEED, "tag": tag, "stream": 8, "doc": args.stream8, "tokens": c, "imax": args.imax, "chunks": len(chunks),
+    Ev = {i: bfb if vals[i] is None else min(Fraction(vals[i], 2 ** 64), bfb) for i in pos}
+    res = {"seed": SEED, "tag": tag, "stream": stream, "doc": doc, "tokens": c, "imax": args.imax, "chunks": len(chunks),
            "epos": {str(i): vals[i] for i in pos}, "Bfb": [bfb.numerator, bfb.denominator],
-           "E": {str(i): [str(min(Fraction(vals[i], 2 ** 64), bfb).numerator), str(min(Fraction(vals[i], 2 ** 64), bfb).denominator)]
-                 for i in pos}}
+           "fallback": [i for i in pos if vals[i] is None],
+           "E": {str(i): [str(Ev[i].numerator), str(Ev[i].denominator)] for i in pos}}
     rd = ROOT / "results" / "explain" / "fc7-ctx"
     rd.mkdir(parents=True, exist_ok=True)
     (rd / f"{jname(tag)}.json").write_text(json.dumps(res, indent=1))
