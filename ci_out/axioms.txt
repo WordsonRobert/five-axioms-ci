@@ -1,0 +1,2 @@
+FiveAxioms.L2B.K56.a0_l2b_56 : FiveAxioms.X.L2Stmt FiveAxioms.L2B.D0.θ FiveAxioms.A8.D0.lam FiveAxioms.L2B.D0.dhat 56
+'FiveAxioms.L2B.K56.a0_l2b_56' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,276 @@
+⚠ [5704/5902] Replayed FiveAxioms.L2BKron
+warning: FiveAxioms/L2BKron.lean:93:93: This simp argument is unused:
+  Finset.mem_coe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [diagS, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at he ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BKron.lean:94:55: This simp argument is unused:
+  Finset.mem_coe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [diagS, Finset.mem_filter] at hp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [5888/5902] Replayed FiveAxioms.Explain
+warning: FiveAxioms/Explain.lean:487:68: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: FiveAxioms/Explain.lean:487:68: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [5890/5902] Replayed FiveAxioms.L2BBox
+warning: FiveAxioms/L2BBox.lean:128:78: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [5892/5902] Replayed FiveAxioms.L2BCore
+warning: FiveAxioms/L2BCore.lean:172:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BCore.lean:173:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BCore.lean:173:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [5894/5902] Replayed FiveAxioms.L2BPair
+warning: FiveAxioms/L2BPair.lean:153:49: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BPair.lean:154:17: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BPair.lean:178:71: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BPair.lean:179:17: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BPair.lean:199:49: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BPair.lean:200:17: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [5896/5902] Replayed FiveAxioms.L2BGlue
+warning: FiveAxioms/L2BGlue.lean:27:4: Unused tactic linter: `push_cast at e ⊢` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FiveAxioms/L2BGlue.lean:30:4: Unused tactic linter: `push_cast at f1 f2` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FiveAxioms/L2BGlue.lean:33:4: Unused tactic linter: `push_cast at g1 g2` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FiveAxioms/L2BGlue.lean:75:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:83:31: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:85:31: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:91:59: This simp argument is unused:
+  Option.map₂_some_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.getD_eq_getElem?_getD, List.getElem?_zipWith,
+    List.getElem?_eq_getElem (show k < x.length by omega), List.getElem?_eq_getElem (show k < y.length by omega),
+    Option.getD_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:96:59: This simp argument is unused:
+  Option.map₂_some_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.getD_eq_getElem?_getD, List.getElem?_zipWith,
+    List.getElem?_eq_getElem (show k < x.length by omega), List.getElem?_eq_getElem (show k < y.length by omega),
+    Option.getD_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:241:29: This simp argument is unused:
+  Mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:241:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:241:37: This simp argument is unused:
+  bv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, gv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:250:25: This simp argument is unused:
+  Mq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mk, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:250:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:250:37: This simp argument is unused:
+  bv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, gv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:260:29: This simp argument is unused:
+  Mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:260:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:260:37: This simp argument is unused:
+  bv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, gv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:269:25: This simp argument is unused:
+  Mq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mk, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:269:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:269:37: This simp argument is unused:
+  bv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, gv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:278:25: This simp argument is unused:
+  Mq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mk, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:278:29: This simp argument is unused:
+  Mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:278:37: This simp argument is unused:
+  bv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, gv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:287:25: This simp argument is unused:
+  Mq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mk, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:287:29: This simp argument is unused:
+  Mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, gv, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:287:33: This simp argument is unused:
+  gv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Mq, Mk, bv, θg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FiveAxioms/L2BGlue.lean:412:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FiveAxioms/L2BGlue.lean:523:25: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:538:16: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FiveAxioms/L2BGlue.lean:591:20: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:629:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FiveAxioms/L2BGlue.lean:825:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:828:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:863:10: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FiveAxioms/L2BGlue.lean:866:10: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [6885/6890] Built FiveAxioms.A8.Main (863ms)
+✔ [6887/6890] Built FiveAxioms.L2B.Main (1.1s)
+✔ [6889/6890] Built FiveAxioms.L2B.Main56 (1.1s)
+Build completed successfully (6890 jobs).
