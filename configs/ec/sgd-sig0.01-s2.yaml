@@ -1,0 +1,33 @@
+converge:
+  rule: final20
+  every: 20
+  tol: 0.0
+  min_steps: 1000000000
+  n_monitor: 256
+data_stream: 102
+n_eval: 64
+snapshots: []
+split: dev
+train:
+  batch: 64
+  d: 64
+  device: cpu
+  heads: 1
+  init_scale: 0.01
+  layers: 2
+  log_every: 20
+  lr: 0.3
+  mlp: false
+  seed: 2
+  steps: 8000
+  weight_decay: 0.0
+  optimizer: sgd
+universe:
+  K: 8
+  T: 64
+  alpha: 6.0
+  fact_prob: 0.0
+  n_docs: 16384
+  n_keys: 0
+  seed: 0
+  zipf_s: 1.0

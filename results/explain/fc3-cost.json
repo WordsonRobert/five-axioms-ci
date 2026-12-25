@@ -1,0 +1,51 @@
+{
+ "s0": {
+  "mechanism_DL_bits": 9499275,
+  "mechanism_entries": 104192,
+  "weights_DL_bits": 1952060,
+  "weights_entries": 38272,
+  "certificate_entries": 173959,
+  "certificate_bits": 18458414,
+  "evaluator_src_bits": 62400,
+  "mechanism_FCA3_entries": 39296,
+  "mechanism_FCA3_bits": 2062495,
+  "projection_bits": 110435,
+  "rule_src_bits": 2320,
+  "mechanism_FCA3_total_bits": 2064815,
+  "certificate_FCA3_entries": 173959,
+  "certificate_FCA3_bits": 18458341
+ },
+ "s1": {
+  "mechanism_DL_bits": 9500103,
+  "mechanism_entries": 104192,
+  "weights_DL_bits": 1945573,
+  "weights_entries": 38272,
+  "certificate_entries": 173959,
+  "certificate_bits": 18436511,
+  "evaluator_src_bits": 62400,
+  "mechanism_FCA3_entries": 39296,
+  "mechanism_FCA3_bits": 2056087,
+  "projection_bits": 110514,
+  "rule_src_bits": 2320,
+  "mechanism_FCA3_total_bits": 2058407,
+  "certificate_FCA3_entries": 173959,
+  "certificate_FCA3_bits": 18436591
+ },
+ "forward_ops_per_context": 6451200,
+ "certificate_ops_upper": 227328000,
+ "brute_force": {
+  "I30": {
+   "prefixes_log10": 28.053781543727936,
+   "brute_force_ops_log10": 34.86342204982133,
+   "certificate_ops_log10": 8.356652931090451,
+   "ratio_log10": 26.50676911873088
+  },
+  "I56": {
+   "prefixes_log10": 51.534121205518474,
+   "brute_force_ops_log10": 58.34376171161186,
+   "certificate_ops_log10": 8.356652931090451,
+   "ratio_log10": 49.98710878052142
+  }
+ },
+ "note": "FC-T1 (forall c, i <= I*) is proved by one symbolic lemma (FC5) plus kernel-checked tables (FC6). No context is enumerated, so its cost is the certificate cost. FC-T2 (coverage) is a sampled statistical claim and is not part of this comparison."
+}

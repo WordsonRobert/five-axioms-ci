@@ -1,0 +1,22 @@
+{
+ "seed": 0,
+ "rung": "M2",
+ "nctx": 64,
+ "certified": true,
+ "n_pairs": 3557,
+ "finite_mismatch": 0,
+ "max_rel_float_vs_iv": 7.226499948434117e-08,
+ "max_diff_over_max_E_eps": 7.226499948434117e-08,
+ "precision": "float128",
+ "agree_le1": 2.3449229552402098e-09,
+ "n_le1": 3355,
+ "decision_flips_05": 0,
+ "decision_flips_075": 0,
+ "median_rel": 6.38959920133296e-10,
+ "float_above_iv_upper": 0,
+ "violations_iv": 0,
+ "err_float_in_iv": true,
+ "max_E_width_rel": 4.337187053887071e-09,
+ "coverage_05_iv": 0.8968231655889795,
+ "seconds": 47.52794623374939
+}

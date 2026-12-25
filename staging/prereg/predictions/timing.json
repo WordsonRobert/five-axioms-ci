@@ -1,0 +1,21 @@
+{
+ "source": "T3.5 accumulated_gain_ratios, greedy_order, entered_of_accGain (Challenge2), SGD arm (GRID timing_arm)",
+ "H5_H8": {
+  "init_small": {
+   "prediction": "each escape time t_k later than at the centre (slope of t_k on log(1/\u03c3\u2080) > 0)"
+  },
+  "init_large": {
+   "prediction": "each t_k earlier than at the centre"
+  },
+  "ratio": {
+   "prediction": "t2/t1 approaches g1/g2 and (t2-t1)/t1 approaches g1/g2 - 1 as \u03c3\u2080 decreases; gains estimated from the centre \u03c3\u2080 sweep (E-C protocol) and frozen"
+  }
+ },
+ "H9": {
+  "prediction": "a stage order differs from the greedy constant-gain order only when the accumulated gain of the later-gain feature exceeds log(\u03b8/\u03c3\u2080)+C first (entered_of_accGain)",
+  "conditions": [
+   "alpha_1",
+   "T_128"
+  ]
+ }
+}

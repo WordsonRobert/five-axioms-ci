@@ -1,0 +1,7 @@
+split: calib
+condition: c5 (A7 Branch A, no-LN ExplainNet, A0 recipe) K8 T64 d64
+n_eval: 64
+data_stream: 103
+universe: {K: 8, T: 64, alpha: 4.0, n_docs: 16384, seed: 0, fact_prob: 0.0, n_keys: 0, zipf_s: 1.0}
+train: {arch: explain, d: 64, layers: 2, heads: 1, mlp: false, lr: 0.003, batch: 64, weight_decay: 0.0, init_scale: 0.02, seed: 3, steps: 30000, log_every: 50, device: cpu}
+converge: {rule: final20, every: 500, tol: 0.001, min_steps: 5000, n_monitor: 256}

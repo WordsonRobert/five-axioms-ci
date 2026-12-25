@@ -1,0 +1,204 @@
+{
+ "1906.05271": {
+  "title": "Does Learning Require Memorization? A Short Tale about a Long Tail",
+  "authors": [
+   "Feldman, Vitaly"
+  ],
+  "n_auth": 1,
+  "date": "2019/06/12",
+  "jref": null
+ },
+ "2008.03703": {
+  "title": "What Neural Networks Memorize and Why: Discovering the Long Tail via Influence Estimation",
+  "authors": [
+   "Feldman, Vitaly",
+   "Zhang, Chiyuan"
+  ],
+  "n_auth": 2,
+  "date": "2020/08/09",
+  "jref": null
+ },
+ "2106.15933": {
+  "title": "Saddle-to-Saddle Dynamics in Deep Linear Networks: Small Initialization Training, Symmetry, and Sparsity",
+  "authors": [
+   "Jacot, Arthur",
+   "Ged, Fran\u00e7ois",
+   "\u015eim\u015fek, Berfin",
+   "Hongler, Cl\u00e9ment",
+   "Gabriel, Franck"
+  ],
+  "n_auth": 5,
+  "date": "2021/06/30",
+  "jref": null
+ },
+ "2205.05671": {
+  "title": "RepSR: Training Efficient VGG-style Super-Resolution Networks with Structural Re-Parameterization and Batch Normalization",
+  "authors": [
+   "Wang, Xintao",
+   "Dong, Chao",
+   "Shan, Ying"
+  ],
+  "n_auth": 3,
+  "date": "2022/05/11",
+  "jref": null
+ },
+ "2306.15063": {
+  "title": "Pretraining task diversity and the emergence of non-Bayesian in-context learning for regression",
+  "authors": [
+   "Ravent\u00f3s, Allan",
+   "Paul, Mansheej",
+   "Chen, Feng",
+   "Ganguli, Surya"
+  ],
+  "n_auth": 4,
+  "date": "2023/06/26",
+  "jref": null
+ },
+ "2311.08360": {
+  "title": "The Transient Nature of Emergent In-Context Learning in Transformers",
+  "authors": [
+   "Singh, Aaditya K.",
+   "Chan, Stephanie C. Y.",
+   "Moskovitz, Ted",
+   "Grant, Erin",
+   "Saxe, Andrew M.",
+   "Hill, Felix"
+  ],
+  "n_auth": 6,
+  "date": "2023/11/14",
+  "jref": null
+ },
+ "2312.03002": {
+  "title": "The mechanistic basis of data dependence and abrupt learning in an in-context classification task",
+  "authors": [
+   "Reddy, Gautam"
+  ],
+  "n_auth": 1,
+  "date": "2023/12/03",
+  "jref": null
+ },
+ "2402.02364": {
+  "title": "Loss Landscape Degeneracy and Stagewise Development in Transformers",
+  "authors": [
+   "Hoogland, Jesse",
+   "Wang, George",
+   "Farrugia-Roberts, Matthew",
+   "Carroll, Liam",
+   "Wei, Susan",
+   "Murfet, Daniel"
+  ],
+  "n_auth": 6,
+  "date": "2024/02/04",
+  "jref": null
+ },
+ "2402.11004": {
+  "title": "The Evolution of Statistical Induction Heads: In-Context Learning Markov Chains",
+  "authors": [
+   "Edelman, Benjamin L.",
+   "Edelman, Ezra",
+   "Goel, Surbhi",
+   "Malach, Eran",
+   "Tsilivis, Nikolaos"
+  ],
+  "n_auth": 5,
+  "date": "2024/02/16",
+  "jref": null
+ },
+ "2402.14735": {
+  "title": "How Transformers Learn Causal Structure with Gradient Descent",
+  "authors": [
+   "Nichani, Eshaan",
+   "Damian, Alex",
+   "Lee, Jason D."
+  ],
+  "n_auth": 3,
+  "date": "2024/02/22",
+  "jref": null
+ },
+ "2405.11751": {
+  "title": "Asymptotic theory of in-context learning by linear attention",
+  "authors": [
+   "Lu, Yue M.",
+   "Letey, Mary I.",
+   "Zavatone-Veth, Jacob A.",
+   "Maiti, Anindita",
+   "Pehlevan, Cengiz"
+  ],
+  "n_auth": 5,
+  "date": "2024/05/20",
+  "jref": null
+ },
+ "2409.10559": {
+  "title": "Unveiling Induction Heads: Provable Training Dynamics and Feature Learning in Transformers",
+  "authors": [
+   "Chen, Siyu",
+   "Sheen, Heejune",
+   "Wang, Tianhao",
+   "Yang, Zhuoran"
+  ],
+  "n_auth": 4,
+  "date": "2024/09/09",
+  "jref": null
+ },
+ "2502.09863": {
+  "title": "Closed-Form Training Dynamics Reveal Learned Features and Linear Structure in Word2Vec-like Models",
+  "authors": [
+   "Karkada, Dhruva",
+   "Simon, James B.",
+   "Bahri, Yasaman",
+   "DeWeese, Michael R."
+  ],
+  "n_auth": 4,
+  "date": "2025/02/14",
+  "jref": null
+ },
+ "2506.12965": {
+  "title": "Distributional Training Data Attribution: What do Influence Functions Sample?",
+  "authors": [
+   "Mlodozeniec, Bruno",
+   "Reid, Isaac",
+   "Power, Sam",
+   "Krueger, David",
+   "Erdogdu, Murat",
+   "Turner, Richard E.",
+   "Grosse, Roger"
+  ],
+  "n_auth": 7,
+  "date": "2025/06/15",
+  "jref": null
+ },
+ "2506.17859": {
+  "title": "In-Context Learning Strategies Emerge Rationally",
+  "authors": [
+   "Wurgaft, Daniel",
+   "Lubana, Ekdeep Singh",
+   "Park, Core Francisco",
+   "Tanaka, Hidenori",
+   "Reddy, Gautam",
+   "Goodman, Noah D."
+  ],
+  "n_auth": 6,
+  "date": "2025/06/21",
+  "jref": null
+ },
+ "2512.09103": {
+  "title": "Natural Geometry of Robust Data Attribution: From Convex Models to Deep Networks",
+  "authors": [
+   "Li, Shihao",
+   "Li, Jiachen",
+   "Chen, Dongmei"
+  ],
+  "n_auth": 3,
+  "date": "2025/12/09",
+  "jref": null
+ },
+ "2609.32380": {
+  "title": "Traceprop: Training Data Attribution in a Single Pass",
+  "authors": [
+   "Nautiyal, Amit"
+  ],
+  "n_auth": 1,
+  "date": "2026/09/26",
+  "jref": null
+ }
+}

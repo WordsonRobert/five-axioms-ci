@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+lean/.lake/
+*.pyc
+.runs/
+.gate_build.log
+.mypy_cache/
+lean/AxiomAudit.lean
+results/*/checkpoints/
+lean/FiveAxioms/FC/T*/A/
+lean/FiveAxioms/FC/T*/C/

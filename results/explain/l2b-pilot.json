@@ -1,0 +1,162 @@
+{
+ "note": "A10 L2-B kernel cost pilot (query row i=30, seed 0); Lean decide +kernel on this machine",
+ "slab": {
+  "theorems": 16,
+  "multiply_adds": 573440,
+  "seconds_total": 178,
+  "seconds_data_only": 18,
+  "mult_adds_per_second": 3584
+ },
+ "pair_stage": {
+  "pairs": 126976,
+  "seconds": 1389,
+  "ms_per_pair": 10.94,
+  "note": "simplified per-pair stage (~14 mults, List.getD indexing)"
+ },
+ "extrapolation": {
+  "full_pairs": 6766592,
+  "full_min_mults": "~1.4e9 (STR, N0K, N0Q tables: query atoms x key atoms x 64)",
+  "full_cpu_hours": 109,
+  "redesign1_ball_cross_term": "removes the Gvv/Gvk/Gkv/Gkk vertex-pair tables; STR/N0K/N0Q remain -> same order",
+  "redesign2_query_token_only_pairs": 845824,
+  "redesign2_cpu_hours_lower_bound_at_64_mults_per_pair": 13,
+  "single_row_i30_token_only_pairs": 15872,
+  "single_row_estimate_mults": "3e7-4e7",
+  "single_row_cpu_hours": 2.7
+ },
+ "abort_threshold_cpu_hours": 30,
+ "verdict": "ABORT full L2-B (both pre-registered redesigns still > 30 CPU-h); single-query-row statement feasible",
+ "kron": {
+  "dots": 200000,
+  "seconds": 24.9,
+  "dots_per_second": 8030,
+  "small_test": {
+   "dots": 2000,
+   "seconds": 5.8,
+   "list_encoding_same_work": "timeout at 83 s (heartbeats)"
+  }
+ },
+ "verdict_after_kron": "as-designed method re-piloted with Kronecker dots (addendum K)",
+ "repilot": {
+  "note": "Addendum K re-pilot: real Lean checker (L2BCheck), real Delta-hat table, query row i=30, all 64 query atoms in one decide +kernel theorem",
+  "pairs": 123392,
+  "seconds": 41.9,
+  "base_seconds": 2.0,
+  "ms_per_pair": 0.323,
+  "other_checks_seconds_per_module": {
+   "chkAtom_x64": 59.5,
+   "chkAS_x64": 48.2,
+   "chkVS_x63": 58.7,
+   "chkVert_x63": 52.4,
+   "chkCol": 10.5
+  },
+  "extrapolation": {
+   "pairs_all_rows": 6565888,
+   "rows_cpu_h": 0.59,
+   "atoms_cpu_h": 1.04,
+   "as_cpu_h": 0.76,
+   "vertex_cpu_h": 0.24,
+   "cols_cpu_h": 0.19,
+   "total_cpu_h": 2.8
+  },
+  "abort_threshold_cpu_hours": 30,
+  "verdict": "GO (about 2.8 CPU-h estimated, well under 30)",
+  "retracted": "INVALID: the 41.9 s row-30 run was a silent cgroup OOM kill (peak at the ~13.7 GB limit; the harness sampled the lake wrapper's RSS and did not check the exit code). See repilot_corrected and L2B_DESIGN.md addenda H/I."
+ },
+ "repilot_corrected": {
+  "note": "Exit-code-checked probes, true lean RSS, real checker and data; 2026-12-24",
+  "probes": {
+   "chkQ i30 1 query x 31 positions (1984 pairs)": {
+    "exit": 0,
+    "s": 60.0,
+    "peakGB": 12.4
+   },
+   "chkQ i30 1 query x 8 positions (512 pairs)": {
+    "exit": 0,
+    "s": 25.5,
+    "peakGB": 4.9
+   },
+   "chkQ i30 8 queries x 1 position (512 pairs)": {
+    "exit": 0,
+    "s": 11.2,
+    "peakGB": 3.7
+   },
+   "chkQ i50 8 queries x 2 positions (1024 pairs)": {
+    "exit": 0,
+    "s": 25.5,
+    "peakGB": 5.2
+   },
+   "chkQ i56 1 query x 8 positions (512 pairs)": {
+    "exit": 0,
+    "s": 21.4,
+    "peakGB": 5.7
+   },
+   "chkQ i30 64 queries x 1 position (4096 pairs)": {
+    "exit": "killed",
+    "peakGB": ">13"
+   },
+   "chkAtom x4": {
+    "exit": 0,
+    "s": 8.1,
+    "peakGB": 3.3
+   },
+   "chkAS x4": {
+    "exit": 0,
+    "s": 24.4,
+    "peakGB": 5.6
+   },
+   "chkVS x4": {
+    "exit": 0,
+    "s": 11.2,
+    "peakGB": 4.0
+   },
+   "chkVert x8": {
+    "exit": 0,
+    "s": 6.1,
+    "peakGB": 2.9
+   },
+   "chkCol x1": {
+    "exit": 0,
+    "s": 7.1,
+    "peakGB": 3.8
+   },
+   "chkRS x1": {
+    "exit": 0,
+    "s": 5.1,
+    "peakGB": 2.9
+   },
+   "chkQM (recomputes 4032 chains)": {
+    "exit": "killed",
+    "s": 58,
+    "peakGB": ">13"
+   }
+  },
+  "model": {
+   "ms_per_pair_conservative": 25,
+   "s_per_AS_atom": 5.5,
+   "fixed_cpu_h": "2.9 (atoms 1.7, VS 0.3, vertices 0.1, cols 0.1, RS 0.05, QM 0.5 allowance)",
+   "memory": "about 3-5 MB per pair retained within one theorem; cgroup limit about 13.7 GB"
+  },
+  "extrapolation": {
+   "N=56": {
+    "pairs": 6565888,
+    "cpu_h": 54.1
+   },
+   "N=40": {
+    "cpu_h": 30.4
+   },
+   "N=32": {
+    "cpu_h": 21.3
+   },
+   "N=31": {
+    "cpu_h": 20.2
+   },
+   "N=30": {
+    "pairs": 1920000,
+    "cpu_h": 19.3
+   }
+  },
+  "abort_threshold_cpu_hours": 30,
+  "verdict": "N=56 ABORT (> 30 CPU-h; both pre-registered redesigns already used, addendum R) -> BLOCKED(cost). Ladder rung 'shrink': N* = largest N with estimate <= 20 CPU-h (1.5x margin) = 30; AMENDMENT-REQUEST L2B-N."
+ }
+}

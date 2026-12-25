@@ -1,0 +1,8 @@
+'FiveAxioms.A8.a0_layer1_leak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrozenX.a0_layer1_leak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.l1_leak_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.hellinger_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.class_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.ln0_perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.expInterval_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.ProvedX.matched_mass_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]

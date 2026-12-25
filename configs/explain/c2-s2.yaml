@@ -1,0 +1,7 @@
+split: calib
+condition: c2
+n_eval: 256
+data_stream: 102
+universe: {K: 4, T: 32, alpha: 4.0, n_docs: 16384, seed: 0, fact_prob: 0.0, n_keys: 0, zipf_s: 1.0}
+train: {arch: explain, d: 16, layers: 2, heads: 1, mlp: false, lr: 0.003, lr_schedule: cosine, warmup: 1000, batch: 64, weight_decay: 0.0, optimizer: adamw, init_scale: 0.02, seed: 2, steps: 60000, log_every: 50, device: cpu}
+converge: {rule: final20, every: 1000, tol: 0.0, min_steps: 1000000000, n_monitor: 256}

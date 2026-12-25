@@ -1,0 +1,45 @@
+# One list, used by the hook AND the hash manifest. Globs, repo-relative.
+CLAUDE.md
+PROMPT.md
+Makefile
+mypy.ini
+.claude/settings.json
+lean/Challenge.lean
+lean/comparator.json
+lean/FiveAxioms/Defs.lean
+lean/lakefile.toml
+lean/lean-toolchain
+lean/lake-manifest.json
+frozen/**
+prereg/**
+tests/locked/**
+tools/gates/**
+tools/hooks/**
+tools/driver.sh
+tools/next_task.py
+# X-REG (docs/XREG_REVIEW.md): the FrozenX challenge closure (statements + the definitions and generated data they mention)
+lean/WIP/ChallengeX.lean
+lean/WIP/Explain.lean
+lean/WIP/A8.lean
+lean/WIP/L2B.lean
+lean/FiveAxioms/Softmax.lean
+lean/FiveAxioms/ExplainDefs.lean
+lean/FiveAxioms/L2BDefs.lean
+lean/FiveAxioms/L2BCheck.lean
+lean/FiveAxioms/A8/Data.lean
+lean/FiveAxioms/A8/S[1-4]/Data.lean
+lean/FiveAxioms/L2B/Data.lean
+lean/FiveAxioms/L2B/Dhat.lean
+lean/FiveAxioms/L2B/S.lean
+lean/FiveAxioms/L2B/V.lean
+lean/FiveAxioms/L2B/W.lean
+lean/FiveAxioms/L2B/A[0-9]*.lean
+lean/FiveAxioms/L2B/S[0-9]*.lean
+lean/FiveAxioms/L2B/Q[0-9]*.lean
+# FC-A4 condition 1 / HA-005 (applied under explicit author authorisation, 2026-12-25; HA-008 option A): the frozen FC-DEF-E
+# evaluator Es, the per-seed weights and projection (θ_s, V_s), the definitions of D_s and E_s, and the seed data they read
+lean/FiveAxioms/FC/EInst.lean
+lean/FiveAxioms/FC/W[01].lean
+lean/FiveAxioms/FC/T[01]/EDef.lean
+lean/FiveAxioms/FC/T[01]/*Frames.lean
+lean/FiveAxioms/FC/T[01]/*_D.lean

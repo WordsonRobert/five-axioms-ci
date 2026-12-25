@@ -1,0 +1,25 @@
+{
+ "nll_train": 1.5453937316789892,
+ "nll_eval": 1.758330627294163,
+ "nll_bayes_train": 1.6034627565945774,
+ "nll_bayes_eval": 1.6082586459774955,
+ "nll_theory_eval": 1.6302505549713275,
+ "js_seed_seed": 0.03761391353881806,
+ "R": {
+  "theory": 0.9406554352625139,
+  "bayes": 0.9069633695501383,
+  "in-context unigram": 3.367827908153998
+ },
+ "R_of_seed_ensemble": 0.6517075450413954,
+ "js_ensemble_to": {
+  "theory": 0.02080090205161761,
+  "bayes": 0.019253903006921584,
+  "in-context unigram": 0.11268925909504535
+ },
+ "js_between_theory_and_bayes": 0.006393923094575078,
+ "median_bound_over_actual_deletion_change": {
+  "1e-05": 4138.209299690682,
+  "0.001": 74.82530991932009,
+  "0.01": 13.527362014093598
+ }
+}

@@ -1,0 +1,247 @@
+% Every \lean name is checked by tools/gates/blueprint.py
+\begin{lemma}\label{L1}\lean{FiveAxioms.softmax_pos, FiveAxioms.sum_softmax, FiveAxioms.softmax_add_const}\leanok
+L1.
+\end{lemma}
+\begin{lemma}\label{L2}\lean{FiveAxioms.lse_add_const, FiveAxioms.le_lse, FiveAxioms.lse_le_max_add_log}\leanok\uses{L1}
+L2.
+\end{lemma}
+\begin{lemma}\label{L3}\lean{FiveAxioms.hasFDerivAt_lse}\leanok\uses{L1,L2}
+L3.
+\end{lemma}
+\begin{lemma}\label{L4}\lean{FiveAxioms.convexOn_lse}\leanok\uses{L2}
+L4.
+\end{lemma}
+\begin{lemma}\label{L5}\lean{FiveAxioms.convexOn_ce, FiveAxioms.hasGradientAt_ce}\leanok\uses{L3,L4}
+L5.
+\end{lemma}
+\begin{lemma}\label{L6}\lean{FiveAxioms.strongConvexOn_obj}\leanok\uses{L5}
+L6.
+\end{lemma}
+\begin{lemma}\label{L7}\lean{FiveAxioms.dist_minimizer_le, FiveAxioms.strongConvex_gradient_mono}\leanok\uses{L6}
+L7.
+\end{lemma}
+\begin{lemma}\label{L8}\lean{FiveAxioms.existsUnique_isMinOn_obj}\leanok\uses{L6,L7}
+L8.
+\end{lemma}
+\begin{lemma}\label{L9}\lean{FiveAxioms.sum_logits_sq_le, FiveAxioms.abs_logits_le}\leanok
+L9.
+\end{lemma}
+\begin{lemma}\label{L10}\lean{FiveAxioms.softmax_l1_lipschitz}\leanok\uses{L1}
+L10.
+\end{lemma}
+\begin{lemma}\label{L12}\lean{FiveAxioms.sherman_morrison_sub}\leanok
+L12.
+\end{lemma}
+\begin{theorem}\label{T1.1}\lean{Frozen.plateau_unique}\leanok\uses{L8}
+T1.1.
+\end{theorem}
+\begin{theorem}\label{T1.2}\lean{Frozen.moment_projection}\leanok\uses{L5,L7}
+T1.2.
+\end{theorem}
+\begin{theorem}\label{T1.5}\lean{Frozen.mlp_log_feature, Frozen.mlp_prob_feature_fails}\leanok\uses{T1.2}
+T1.5.
+\end{theorem}
+\begin{theorem}\label{T2.1}\lean{Frozen.representer_any_iterate}\leanok\uses{L5}
+T2.1.
+\end{theorem}
+\begin{theorem}\label{T2.2}\lean{Frozen.logit_decomposition}\leanok\uses{T2.1,L9}
+T2.2.
+\end{theorem}
+\begin{theorem}\label{T2.3}\lean{Frozen.iterate_certificate}\leanok\uses{L7}
+T2.3.
+\end{theorem}
+\begin{theorem}\label{T2.4}\lean{Frozen.certified_removal_mean, Frozen.certified_removal_masked}\leanok\uses{L7}
+T2.4.
+\end{theorem}
+\begin{theorem}\label{T2.6}\lean{Frozen.exact_loo_ridge}\leanok\uses{L12}
+T2.6.
+\end{theorem}
+\begin{theorem}\label{T3.1}\lean{Frozen.linear_escape_time}\leanok
+T3.1.
+\end{theorem}
+\begin{theorem}\label{T3.2}\lean{Frozen.perturbed_escape_bounds}\leanok\uses{T3.1}
+T3.2.
+\end{theorem}
+\begin{theorem}\label{T3.3}\lean{Frozen.discrete_escape}\leanok\uses{T3.1}
+T3.3.
+\end{theorem}
+\begin{theorem}\label{T3.4}\lean{Frozen.timing_ratio_limit}\leanok\uses{T3.2}
+T3.4.
+\end{theorem}
+\begin{theorem}\label{T4.1}\lean{Frozen.icl_vs_memo_boundary}\leanok\uses{T1.1}
+T4.1.
+\end{theorem}
+\begin{theorem}\label{T6.2}\lean{Frozen.independence_A1, Frozen.independence_A2, Frozen.independence_A3, Frozen.independence_A4}\leanok
+T6.2.
+\end{theorem}
+\begin{theorem}\label{T7.1}\lean{Frozen.breakdown_bound}\leanok\uses{L10,T2.2}
+T7.1.
+\end{theorem}
+\begin{theorem}\label{A2cert}\lean{Frozen.a2_of_certificate}\leanok\uses{T2.3}
+A2 from a certificate.
+\end{theorem}
+\begin{theorem}\label{T3.3s}\lean{Frozen.discrete_escape_sharp}\leanok\uses{T3.3}
+Sharp discrete escape time (round 3).
+\end{theorem}
+\begin{theorem}\label{T3.5}\lean{Frozen.accumulated_gain_ratios}\leanok
+Accumulated-gain timing ratios (H5--H9).
+\end{theorem}
+\begin{theorem}\label{T1.5b}\lean{Frozen.representable_exact, Frozen.representable_rate, Frozen.representable_limit}\leanok\uses{T1.2}
+Representable targets: exact, rate, limit.
+\end{theorem}
+\begin{lemma}\label{T4.1b}\lean{Frozen.icl_mem_threshold}\leanok\uses{T4.1}
+ICL/memorisation threshold, closed forms in docs/T41B.md.
+\end{lemma}
+\begin{lemma}\label{L11}\lean{Frozen2.lse_hessian_lipschitz}\leanok\uses{L10}
+Hessian of lse is 6-Lipschitz.
+\end{lemma}
+\begin{theorem}\label{T1.2b}\lean{Frozen2.gauge_fixed_unique}\leanok\uses{T1.2,L4}
+Gauge-fixed uniqueness at $\lambda=0$.
+\end{theorem}
+\begin{theorem}\label{T1.3}\lean{Frozen2.lambda_to_zero}\leanok\uses{T1.2b}
+$\lambda\to0^+$ limit.
+\end{theorem}
+\begin{theorem}\label{T1.4}\lean{Frozen2.bounded_dictionary_underconfident}\leanok\uses{L9}
+Large-$N$ underconfidence of bounded dictionaries.
+\end{theorem}
+\begin{theorem}\label{T2.5}\lean{Frozen2.two_sided_removal_interval}\leanok\uses{T2.4,L11}
+Second-order removal interval.
+\end{theorem}
+\begin{theorem}\label{A3c}\lean{Frozen2.greedy_order, Frozen2.entered_of_accGain}\leanok\uses{T3.5}
+A3 consequences: greedy order, stage reversals.
+\end{theorem}
+\begin{theorem}\label{T5.1}\lean{Frozen2.unique_key_self_influence, Frozen2.unique_key_self_influence_linear}\leanok\uses{L7}
+Unique-key self-influence.
+\end{theorem}
+\begin{theorem}\label{T5.2}\lean{Frozen2.memorised_probability, Frozen2.zipf_memorisation_curve}\leanok\uses{T5.1}
+Zipf memorisation curve.
+\end{theorem}
+\begin{theorem}\label{T5.3}\lean{Frozen2.feldman_corollary}\leanok\uses{T5.1}
+Feldman corollary.
+\end{theorem}
+\begin{theorem}\label{T6.1}\lean{Frozen2.ndl_attention_limit, Frozen2.ndl_attention_rate}\leanok
+Simplified NDL model.
+\end{theorem}
+\begin{theorem}\label{T8}\lean{Frozen2.sgd_synchronous_contraction, Frozen2.sgd_coupled_mean_sq}\leanok
+Synchronous SGD contraction.
+\end{theorem}
+\begin{lemma}\label{FC5.lp}\lean{FiveAxioms.FC.lp_dual_le}\leanok
+FC5: LP-duality upper bound on a box-and-simplex attention bilinear term.
+\end{lemma}
+\begin{lemma}\label{FC5.vertex}\lean{FiveAxioms.FC.ratio_le_vertex}\leanok
+FC5: Vertex-Softmax directional optimum (threshold vertex in descending-value order).
+\end{lemma}
+\begin{lemma}\label{FC5.box}\lean{FiveAxioms.FC.box_upper, FiveAxioms.FC.box_lower, FiveAxioms.FC.exp_box}\leanok
+FC5: closed-form attention box from score intervals.
+\end{lemma}
+\begin{lemma}\label{FC5.lnf}\lean{FiveAxioms.FC.ln0_sub, FiveAxioms.FC.sig_sub_abs, FiveAxioms.FC.sig_sub_eq}\leanok
+FC5: final LayerNorm to first order with exact second-order remainder.
+\end{lemma}
+\begin{lemma}\label{FC5.opnorm}\lean{FiveAxioms.FC.qf_diagdom_nonneg, FiveAxioms.FC.quad_gram, FiveAxioms.FC.opnorm_of_cert}\leanok
+FC5: operator-norm bound from an exact rational Gram certificate ($c^2I - A^\top A = LL^\top + M$, $M$ diagonally dominant).
+\end{lemma}
+\begin{lemma}\label{FC5.score}\lean{FiveAxioms.FC.bilin_split, FiveAxioms.FC.bilin_tail_le, FiveAxioms.FC.ln0_diff_nrm, FiveAxioms.FC.csm_add_row}\leanok
+FC5: score-gap decomposition (rank-$R$ part plus certified tail), layer-2 input difference bound, row-constant invariance of the causal softmax.
+\end{lemma}
+\begin{lemma}\label{FC5.core}\lean{FiveAxioms.FC.core_identity, FiveAxioms.FC.cent_mix_sub}\leanok
+FC5 (f): exact first-order identity for the logit-direction gap of two attention mixes over shared values (the $G_t\sigma_x$ form of FC-DEF-E).
+\end{lemma}
+\begin{theorem}\label{FC5.reduce}\lean{FiveAxioms.FC.cgap_readout, FiveAxioms.FC.fc5_reduce}\leanok
+FC5 (f): for M$'_2$, $\sigma(h_2)\cdot\mathrm{cgap}$ equals the attention-difference form plus the LN remainder, exactly. This reduces FC5Stmt to bounding that form.
+\end{theorem}
+\begin{theorem}\label{FC5.point}\lean{FiveAxioms.FC.fc5_point, FiveAxioms.FC.rho_le, FiveAxioms.FC.fc5_tail, FiveAxioms.FC.attn_lin_upper, FiveAxioms.FC.vec_sum_le}\leanok
+FC5 assembly: certified enclosures of the attention-difference sums, of $|m_t|$ and of $\sigma(h_{M2})$ bound every centred logit gap between the network and M$'_2$ (the \texttt{rho2}/\texttt{G} lines of FC-DEF-E).
+\end{theorem}
+\begin{lemma}\label{FC6.tabchk}\lean{FiveAxioms.FC.Tab.chkRow_sound, FiveAxioms.FC.Tab.chkRange_sound, FiveAxioms.FC.Tab.chkRow_real}\leanok
+FC6: packed-integer table row checker; a passing row bounds every entry against the exact projection of the centred input onto the frame.
+\end{lemma}
+\begin{lemma}\label{FC6.chunks}\lean{FiveAxioms.FC.Tab.chkAtoms_sound, FiveAxioms.FC.Tab.chkAtoms_all, FiveAxioms.FC.Tab.chkVAtoms_all}\leanok
+FC6: chunked kernel checks (32 atoms per theorem) assemble into a statement about every atom.
+\end{lemma}
+\begin{lemma}\label{FC6.hsem}\lean{FiveAxioms.FC.Tab.hrow_sound}\leanok
+FC6: a passing H row bounds the stored entry against $\mathrm{cent}(e_0(x,j))\cdot F[:,k]$.
+\end{lemma}
+\begin{lemma}\label{FC6.vsem}\lean{FiveAxioms.FC.Tab.sig_bracket, FiveAxioms.FC.Tab.endpoint_real, FiveAxioms.FC.Tab.between_endpoints, FiveAxioms.FC.Tab.vrow_sound}\leanok
+FC6: LN1 $\sigma$ bracket certified by squaring; the two endpoint checks bound the stored V entry against $\mathrm{cent}(\mathrm{LN}_1(e_0)W_vW_o)\cdot F[:,k]$ for every $\sigma$ in the bracket.
+\end{lemma}
+\begin{lemma}\label{FC6.iv}\lean{FiveAxioms.FC.Tab.iv_mem_sub, FiveAxioms.FC.Tab.iv_mem_recip, FiveAxioms.FC.Tab.iv_mem_sqrt}\leanok
+FC6: high-precision interval reciprocal and square root (integer endpoints at scale $2^{-P}$).
+\end{lemma}
+\begin{theorem}\label{FC6.htab}\lean{FiveAxioms.FC.T0.H_al_sound, FiveAxioms.FC.T0.H_be_sound, FiveAxioms.FC.T0.H_pV_sound, FiveAxioms.FC.T0.H_qy_sound, FiveAxioms.FC.T0.H_Fq_sound, FiveAxioms.FC.T0.H_Fr_sound, FiveAxioms.FC.T1.H_al_sound, FiveAxioms.FC.T1.H_be_sound, FiveAxioms.FC.T1.H_pV_sound, FiveAxioms.FC.T1.H_qy_sound, FiveAxioms.FC.T1.H_Fq_sound, FiveAxioms.FC.T1.H_Fr_sound}\leanok
+FC6: the six H tables of FC-DEF-E, seeds 0 and 1, certified entrywise against $\theta_s$ (kernel, 504 atoms each).
+\end{theorem}
+\begin{theorem}\label{FC6.vtab}\lean{FiveAxioms.FC.T0.V_al_sound, FiveAxioms.FC.T0.V_be_sound, FiveAxioms.FC.T0.V_pV_sound, FiveAxioms.FC.T0.V_qy_sound, FiveAxioms.FC.T0.V_Fq_sound, FiveAxioms.FC.T0.V_Fr_sound, FiveAxioms.FC.T1.V_al_sound, FiveAxioms.FC.T1.V_be_sound, FiveAxioms.FC.T1.V_pV_sound, FiveAxioms.FC.T1.V_qy_sound, FiveAxioms.FC.T1.V_Fq_sound, FiveAxioms.FC.T1.V_Fr_sound}\leanok
+FC6: the six V tables of FC-DEF-E, seeds 0 and 1, certified entrywise against the layer-1 value output $v_1$ of $\theta_s$ (\texttt{L2W.v1}).
+\end{theorem}
+\begin{lemma}\label{FC6.rsem}\lean{FiveAxioms.FC.Tab.rcore_sound, FiveAxioms.FC.Tab.rrow_sound, FiveAxioms.FC.Tab.zipAll_chunk}\leanok
+FC6: R-atom checks. $\mathrm{cent}\,R_1(t) = Y + tW$ over the LN1 $\sigma$ bracket: the triangle inequality brackets $\|\mathrm{cent}\,R_1\|$, squaring brackets $\sigma(R_1)$, and four corner checks bound $\mathrm{ln}_0(R_1)\cdot\alpha_k$.
+\end{lemma}
+\begin{theorem}\label{FC6.rtab}
+FC6 (certificate tree, outside the default target; checked by \texttt{analysis/fc6\_certs.sh}, \texttt{FiveAxioms.FC.T\{0,1\}.R\_sound}): the R-atom tables sR, nPR, nRa of FC-DEF-E, seeds 0 and 1, certified for all 4032 atoms $(a,b,j)$ against $R_1 = e_0(b,j) + v_1(a, j-1)$ of $\theta_s$.
+\end{theorem}
+\begin{lemma}\label{FC6.psem}\lean{FiveAxioms.FC.Tab.tri_sound, FiveAxioms.FC.Tab.psi_sound, FiveAxioms.FC.Tab.prow_sound}\leanok
+FC6: $\psi_1$ and $n_{v1}$ checks. $\psi_{1,k} = \mathrm{ln}_0(e_0)\cdot UQ_k$ is checked at both ends of the $\sigma_1$ bracket; $\|\mathrm{cent}\,v_1 - c_1\|$ is bracketed by the triangle inequality over $t = 1/\sigma_1$.
+\end{lemma}
+\begin{theorem}\label{FC6.ptab}
+FC6 (certificate tree, outside the default target; checked by \texttt{analysis/fc6\_certs.sh}, \texttt{FiveAxioms.FC.T\{0,1\}.P\_sound}): the $\psi_1$ and $n_{v1}$ tables of FC-DEF-E, seeds 0 and 1, certified for all 504 atoms $(x, j)$ against $\theta_s$.
+\end{theorem}
+\begin{lemma}\label{FC6.gram}\lean{FiveAxioms.FC.Tab.gram_sound, FiveAxioms.FC.Tab.certA, FiveAxioms.FC.Tab.certMV, FiveAxioms.FC.Tab.certQ}\leanok
+FC6: Gram certificates. If every row of $M = c^2 I - X^\top X - L L^\top$ (exact integers) satisfies $\sum_j |M_{ij}| \le 2 M_{ii}$, then $M \succeq 0$ and $\|Xv\| \le c\|v\|$. The $\theta$-form wrappers give the operator-norm bounds of the FC-DEF-E tail matrices.
+\end{lemma}
+\begin{theorem}\label{FC6.gtab}
+FC6 (certificate tree, outside the default target; checked by \texttt{analysis/fc6\_certs.sh}, \texttt{FiveAxioms.FC.T\{0,1\}.gramA}, \texttt{gramV}, \texttt{gram1}, \texttt{gramQV}, \texttt{gramQ1}): the five Gram certificates of FC-DEF-E, seeds 0 and 1.
+\end{theorem}
+\begin{lemma}\label{FC6.esem}\lean{FiveAxioms.FC.Tab.vEt_eq, FiveAxioms.FC.Tab.Mr_alt, FiveAxioms.FC.Tab.vEt_near, FiveAxioms.FC.Tab.e2_sound, FiveAxioms.FC.Tab.etab_generic}\leanok
+FC6: $n_{Et2}$. The key-side image $v_{Et}$ equals the double-centred LN2 grid times $M_r = \mathrm{diag}(g_2) W_{q2}/8\,(I - V V^\top) W_{k2}^\top \mathrm{diag}(g_2)$. Two kernel passes (corner-checked $y = \mathrm{ln}_0(R_1)\cdot \tilde M$, then exact sums) bound $\|v_{Et}\|$.
+\end{lemma}
+\begin{theorem}\label{FC6.etab}
+FC6 (certificate tree, outside the default target; checked by \texttt{analysis/fc6\_certs.sh}, \texttt{FiveAxioms.FC.T\{0,1\}.E\_sound}): $|n_{Et2}(a,b,i) - \|v_{Et}\,\theta_s V_s\, a\, b\, i\|| \le E_{RE}/2^{SB_e}$ for all 4032 atoms, seeds 0 and 1.
+\end{theorem}
+\begin{theorem}\label{FC5.es}\lean{FiveAxioms.FC.Ev.Es_sound, FiveAxioms.FC.Ev.Es_FC5, FiveAxioms.FC.Ev.margin_of_bound}\leanok
+FC5: the frozen FC-DEF-E evaluator $E_s = \mathtt{Es}\ 64\ \theta\ V\ 8\ D$ is sound for every $\theta$, $V$ and inputs $D$ satisfying the table hypotheses \texttt{EHyp}: $\mathtt{FC5Stmt}\ \theta\ V\ E_s\ i_{\max}$ for every $i_{\max}$ (computed value $\min(E_{pos}/2^{P}, B_{fb})$ when the interval flags hold, else the readout bound $B_{fb}$), and the margin corollary.
+\end{theorem}
+\begin{theorem}\label{FC5.inst}
+FC5 instances (FC-A4; outside the default target; checked by \texttt{analysis/fc6\_certs.sh}): \texttt{FiveAxioms.FC.T\{0,1\}.fc5\_s\{0,1\}} : $\mathtt{FC5Stmt}\ \theta_s\ V_s\ E_s\ i_{\max}$ and \texttt{fc5m\_s\{0,1\}} : $\mathtt{FC5MarginStmt}\ \theta_s\ V_s\ E_s\ i_{\max}$, for every $i_{\max}$.
+\end{theorem}
+\begin{lemma}\label{FC7.kron}\lean{FiveAxioms.FC.Kr.kron, FiveAxioms.FC.Kr.digits_sum, FiveAxioms.FC.Kr.kdot, FiveAxioms.FC.Ev.dotQ_dy}\leanok
+FC7: Kronecker dots. With $A = \sum_k a_k B^k$, $R = \sum_k m_k B^{n-1-k}$ and $n^2 \max a \max m < B$, the base-$B$ digit of $AR$ at position $n-1$ is $\sum_k a_k m_k$; for packed literals $L, R < B^n$ this is \texttt{kdot}. \texttt{dotQ\_dy}: \texttt{dotQ} with dyadic weights $m_k/2^s$ equals its integer form. These let the kernel evaluate a dot product as one multiplication (FC7 design memo).
+\end{lemma}
+\begin{lemma}\label{FC7.kvec}\lean{FiveAxioms.FC.Kr.dotQ_kron, FiveAxioms.FC.Kr.clo_split, FiveAxioms.FC.Kr.chi_split, FiveAxioms.FC.Kr.dotI_kron, FiveAxioms.FC.Kr.chkVm_sound}\leanok
+FC7: packed interval vectors (four Nats: $\mathrm{lo}^\pm$, $\mathrm{hi}^\pm$) and canonical packed weight columns. \texttt{dotQ} and \texttt{dotI} equal fixed combinations of Kronecker digits; for \texttt{dotI} this uses $\mathrm{clo}([a,b],[c,d]) = a^+c^+ - b^+c^- - a^-d^+ + b^-d^-$ (and the dual for chi), valid unless both factors straddle 0. \texttt{chkVm\_sound}: a Bool stage check implies $\mathtt{vmI}\ x\ M\ f = \mathrm{out}_f$ for all columns.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kpq}\lean{FiveAxioms.FC.Ev.pq_sp, FiveAxioms.FC.Ev.pq_gj, FiveAxioms.FC.Ev.pq_Lab, FiveAxioms.FC.Ev.pq_rho2, FiveAxioms.FC.Ev.PQ.ext', FiveAxioms.FC.Ev.Epos_m}\leanok
+FC7: each of the 20 fields of the per-position record \texttt{mkPQ} restated through the other fields, an extensionality lemma for \texttt{PQ}, and \texttt{Epos} with the readout $m$ as a parameter. A kernel audit proves each field equal to a literal by its own small \texttt{decide +kernel} and assembles them; the one-piece reduction exceeds 10\,GB at position 28, the staged one needs 6.5\,GB and 66\,s for positions 3 and 28 together (pilot \texttt{analysis/fc7\_pilot\_pos.py}).
+\end{lemma}
+
+\begin{lemma}\label{FC7.dlit}
+FC7 stage (c), seed 0 (outside the default target; checked by \texttt{analysis/fc7\_certs.sh}): \texttt{FiveAxioms.FC.T0.DLit.DL\_eq}, the context-independent E inputs read by \texttt{mkCtx} and \texttt{Epos} with packed literal \texttt{psi}, \texttt{nv1} and exact dyadic \texttt{cq}, \texttt{cr} equal \texttt{D0}. The contractions $\sum_e b_2\sum_f W_{v2}\sum_g W_{o2}\,\mathrm{col}$ are proved in three exact stages over integer literals; every large decision is split per row (one kernel cache per declaration; 419\,s, 5\,GB).
+\end{lemma}
+
+\begin{lemma}\label{FC7.kpack}\lean{FiveAxioms.FC.Kr.dg_packL, FiveAxioms.FC.Kr.ivP_pk4, FiveAxioms.FC.Kr.vmK_eq, FiveAxioms.FC.Kr.vmI_kron'}\leanok
+FC7: in-kernel packing. \texttt{pk4} packs an interval vector into four base-$2^{200}$ Nats; under the digit bound \texttt{okV} it decodes to the vector (\texttt{ivP\_pk4}), and the Kronecker product \texttt{vmK} on the packed form equals \texttt{dotQ} against a matrix given by checked packed columns (\texttt{vmK\_eq}). Stage certificates can then evaluate whole chains inside one \texttt{decide} with no intermediate literals.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kchain}\lean{FiveAxioms.FC.Kr.q1_eq, FiveAxioms.FC.Kr.v1_eq, FiveAxioms.FC.Kr.Q2_eq, FiveAxioms.FC.Kr.qM_eq, FiveAxioms.FC.Kr.qtok_of, FiveAxioms.FC.Kr.qpos_of, FiveAxioms.FC.Kr.atomsOK_of, FiveAxioms.FC.Ev.fwd_congr}\leanok
+FC7: computable atom chains (\texttt{q1K}, \texttt{v1K}, \texttt{Q2K}, \texttt{qMK}) over a seed's checked weight record \texttt{KW}; under the digit checks they equal the fields of \texttt{mkAtoms}. \texttt{qtok}, \texttt{qpos} follow from per-position partial sums of \texttt{Q2}; \texttt{fwd} reads only \texttt{q1}, \texttt{k1}, \texttt{v1}, \texttt{qM}.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kfwd}\lean{FiveAxioms.FC.Ev.fw_h1, FiveAxioms.FC.Ev.Fwd.ext', FiveAxioms.FC.Ev.mc_nal, FiveAxioms.FC.Ev.ECtx.ext', FiveAxioms.FC.Ev.Es_of}\leanok
+FC7: unfolding lemmas for \texttt{fwd} and \texttt{mkCtx}, extensionality of \texttt{Fwd}, \texttt{LNI}, \texttt{ECtx}, and the assembly \texttt{Es\_of}: from \texttt{atomsOK}, a literal forward pass with \texttt{fwdOK}, literal context data and \texttt{Epos = some v}, $E_s(c,i) = \min(v/2^{64}, B_{\mathrm{fb}}(\theta))$.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kdotp}\lean{FiveAxioms.FC.Kr.mOK_sound, FiveAxioms.FC.Kr.dotP_eq, FiveAxioms.FC.Kr.dotP_eq0}\leanok
+FC7: packed dot products. A literal interval vector stored packed (base $2^{200}$, reversed for the right operand) with its straddle mask is checked once (\texttt{vOK}, \texttt{vOKr}: digit bounds, canonical parts, $\mathrm{lo}\le\mathrm{hi}$, mask); for two checked vectors with disjoint masks \texttt{dotI} equals \texttt{dotP}, eight GMP multiplications.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kqm}\lean{FiveAxioms.FC.Kr.qM_eqL}\leanok
+FC7: the field \texttt{qM a b i} of \texttt{mkAtoms} from a given $Q_2$ vector: from \texttt{okR} and $Q_{2}K = Q$ (both proved once per seed) only the digit checks \texttt{okL} of the two remaining Kronecker steps are left.
+\end{lemma}
+
+\begin{lemma}\label{FC7.kctxp}\lean{FiveAxioms.FC.Kr.h1proj_P}\leanok
+FC7: the context-data entries (\texttt{h1projI}, \texttt{nhI}) through \texttt{dotP}, from a packed attention row and a packed gathered table column bridged to the table.
+\end{lemma}
+
+\begin{lemma}\label{FC7.ctx}
+FC7 per-context certificate (seed 0, generated certificate tree, checked by \texttt{analysis/fc7\_ctx.sh}, not by the default build): for DIAGNOSTICS stream 8 documents 0, 1 and 2, \texttt{FiveAxioms.FC.T0.C.Xs8d}$n$\texttt{.E1} \dots\ \texttt{E30}, and under seed 1 for document 0, \texttt{FiveAxioms.FC.T1.C.Xs8d0.E1} \dots\ \texttt{E30}: $E_0(c,i) = \min(v_i/2^{64}, B_{\mathrm{fb}}(\theta_0))$ with the mirror's $v_i$. Axioms: propext, Classical.choice, Quot.sound.
+\end{lemma}

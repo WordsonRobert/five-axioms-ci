@@ -1,0 +1,9 @@
+{
+ "seed": 1,
+ "rung": "M2",
+ "max_err_over_E": 0.5397497424178155,
+ "median": 0.4832259255345267,
+ "violations": 0,
+ "climbs": 60,
+ "rounds": 25
+}

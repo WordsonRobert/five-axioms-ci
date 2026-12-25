@@ -1,0 +1,111 @@
+# A10 L2-B: run the kernel-checked certificate (lean/FiveAxioms/L2B/K/*, 5 317 `decide +kernel` theorems) on 20 runners,
+# plus the A8 seed-0 kernel modules that L2B.Main imports, then assemble Main/Check and print axioms.
+# Results are pushed to a new branch ci/l2b-results-<run id> (never force-pushed).
+name: l2b-kernel
+# Disabled for pushes (author, 2026-12-24: no GitHub compute; private Azure VM instead, scripts/vm/gold.sh). Manual dispatch only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: l2b-kernel
+  cancel-in-progress: true
+env:
+  NSHARDS: 20
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache and certificate data
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build FiveAxioms.L2B.Data FiveAxioms.L2B.QT FiveAxioms.L2BGlue 2>&1 | tail -3
+      - name: Kernel-check this shard (2 modules at a time; each peaks at about 6 GB)
+        working-directory: lean
+        run: |
+          python3 ../analysis/x_l2b_shards.py "$NSHARDS" "${{ matrix.shard }}" > mods.txt
+          cat > one.sh <<'EOF'
+          m=$1; s=$(date +%s)
+          /usr/bin/time -f "%M" -o "time_$m.txt" lake build "$m" > "log_$m.txt" 2>&1; e=$?
+          pk=$(tail -1 "time_$m.txt" | tr -dc 0-9); echo "$m EXIT $e $(( $(date +%s) - s ))s peak ${pk:-0}KB" >> kbuild.out
+          EOF
+          xargs -P 2 -I{} bash one.sh {} < mods.txt
+          cat kbuild.out
+          ! grep -v " EXIT 0 " kbuild.out
+      - name: Upload shard outputs
+        if: always()
+        run: |
+          mkdir -p out/lib out/ir
+          mkdir -p out/lib/A8 out/ir/A8 out/lib/K out/ir/K
+          cp lean/.lake/build/lib/lean/FiveAxioms/L2B/K/* out/lib/K/ 2>/dev/null || true
+          cp lean/.lake/build/ir/FiveAxioms/L2B/K/* out/ir/K/ 2>/dev/null || true
+          cp lean/.lake/build/lib/lean/FiveAxioms/A8/[CQV]* out/lib/A8/ 2>/dev/null || true
+          cp lean/.lake/build/ir/FiveAxioms/A8/[CQV]* out/ir/A8/ 2>/dev/null || true
+          cp lean/kbuild.out "out/kbuild_${{ matrix.shard }}.out" || true
+          mkdir -p out/logs; cp lean/log_*.txt out/logs/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out
+          retention-days: 7
+  assemble:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache, data, A8
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build FiveAxioms.L2B.Data FiveAxioms.L2B.QT FiveAxioms.L2BGlue 2>&1 | tail -3
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: Install the shard outputs
+        run: |
+          B=lean/.lake/build; mkdir -p $B/lib/lean/FiveAxioms/L2B/K $B/ir/FiveAxioms/L2B/K $B/lib/lean/FiveAxioms/A8 $B/ir/FiveAxioms/A8
+          cp shards/lib/K/* $B/lib/lean/FiveAxioms/L2B/K/; cp shards/ir/K/* $B/ir/FiveAxioms/L2B/K/
+          cp shards/lib/A8/* $B/lib/lean/FiveAxioms/A8/; cp shards/ir/A8/* $B/ir/FiveAxioms/A8/
+          cat shards/kbuild_*.out > kbuild_all.out
+          test "$(grep -c ' EXIT 0 ' kbuild_all.out)" -eq "$(( $(ls lean/FiveAxioms/L2B/K/*.lean | wc -l) + 17 ))"
+      - name: Build Main and Check (kernel modules must replay, not rebuild), print axioms
+        working-directory: lean
+        run: |
+          lake build FiveAxioms.L2B.Check 2>&1 | tee ../assemble.log | grep -E "Built|error" | grep -v "^warning" | tail -20
+          ! grep -E "(Built|Building) FiveAxioms\.(L2B\.K\.|A8\.(Cols|Q[0-7]|V[0-7])\b)" ../assemble.log
+          printf 'import FiveAxioms.L2B.Check\n#print axioms FrozenX.a0_l2b_30\n' > ax.lean
+          lake env lean ax.lean | tee ../axioms.txt
+          grep -q "depends on axioms: \[propext, Classical.choice, Quot.sound\]" ../axioms.txt
+      - name: Push results to ci/l2b-results
+        run: |
+          mkdir -p ci_out
+          mv kbuild_all.out axioms.txt assemble.log ci_out/
+          python3 analysis/x_l2b_kernel_summary.py ci_out/kbuild_all.out 30
+          cp results/explain/l2b-kernel.json ci_out/l2b-kernel-ci.json
+          tar --zstd -cf ci_out/l2b-k-build.tar.zst -C lean/.lake/build lib/lean/FiveAxioms/L2B/K ir/FiveAxioms/L2B/K
+          tar --zstd -cf ci_out/logs.tar.zst -C shards logs
+          echo "${{ github.sha }}" > ci_out/source_sha
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          B="ci/l2b-results-${{ github.run_id }}"
+          git checkout --orphan "$B"; git rm -rfq --cached .
+          git add -f ci_out; git commit -qm "CI L2-B kernel results for ${{ github.sha }}"
+          git push origin "$B"

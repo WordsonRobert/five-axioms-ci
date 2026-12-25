@@ -1,0 +1,27 @@
+name = "FiveAxioms"
+version = "0.1.0"
+defaultTargets = ["FiveAxioms", "Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "FiveAxioms"
+allowNonModules = true
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+# X-REG (docs/XREG_REVIEW.md): Comparator modules that add the FrozenX statements. Not default targets.
+[[lean_lib]]
+name = "ChallengeX"
+roots = ["WIP.ChallengeX"]
+globs = ["WIP.ChallengeX", "WIP.Explain", "WIP.A8", "WIP.L2B"]
+
+[[lean_lib]]
+name = "SolutionX"

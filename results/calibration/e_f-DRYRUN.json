@@ -1,0 +1,68 @@
+{
+ "label": "DRY RUN on development data. Not a test result.",
+ "m_bayes_placeholder": 3.0,
+ "H1_attn": {
+  "ratio": 1.8178672815375092,
+  "ci": [
+   1.7707319474145895,
+   1.8699956947227827
+  ],
+  "m_bayes": 3.0,
+  "p": 9.999000099990002e-05,
+  "pass_": true
+ },
+ "H4": {
+  "rho": 0.13661464585834332,
+  "p": 0.17206826535464792,
+  "slope": 2.3639903594441884,
+  "slope_ci": [
+   -19.060826512651186,
+   22.152271718988874
+  ],
+  "slope_ok": true
+ },
+ "H4_coverage": {
+  "covered": 50,
+  "n": 50,
+  "cp95": [
+   0.9288782635358024,
+   1.0
+  ],
+  "tightness_median": 129.8062818131457
+ },
+ "H5": {
+  "slope": -144.2695040888961,
+  "ci": [
+   -250.06714042075342,
+   -3.1236193192281424e-15
+  ],
+  "p": 0.9838,
+  "pass_": false
+ },
+ "H5_ratio": {
+  "ratio": 212.98816738816743,
+  "pred": NaN,
+  "err": NaN,
+  "gap": 211.98816738816743,
+  "gap_pred": NaN
+ },
+ "H9": "skipped: needs held-out conditions alpha_1, T_128",
+ "H12": "skipped: needs the registered LOO arm (two distributions)",
+ "holm": {
+  "H1_attn": {
+   "p": 9.999000099990002e-05,
+   "p_holm": 0.00029997000299970003,
+   "reject": true
+  },
+  "H4": {
+   "p": 0.17206826535464792,
+   "p_holm": 0.34413653070929584,
+   "reject": false
+  },
+  "H5": {
+   "p": 0.9838,
+   "p_holm": 0.9838,
+   "reject": false
+  }
+ }
+}

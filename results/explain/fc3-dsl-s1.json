@@ -1,0 +1,31 @@
+{
+ "seed": 1,
+ "nctx": 64,
+ "n_pairs": 3584,
+ "certified": true,
+ "violations": 0,
+ "finite_mismatch": 0,
+ "max_rel_dsl_vs_twin": 4.467240028323347e-10,
+ "flips_05": 0,
+ "flips_075": 0,
+ "coverage_05_dsl": 0.9029017857142857,
+ "coverage_05_twin": 0.9029017857142857,
+ "max_table_radius": 4.1685405127722674e-15,
+ "ops_pair_worst": {
+  "h1_proj": 122032,
+  "ctr": 1040,
+  "leak": 2186,
+  "rho": 252,
+  "values": 6174,
+  "Y": 3040,
+  "gj": 1008,
+  "box": 1150,
+  "vertex": 14994,
+  "lp": 12096,
+  "wv": 4032,
+  "tail": 100,
+  "total": 168104
+ },
+ "ops_cap": 254016,
+ "seconds": 87.47964978218079
+}

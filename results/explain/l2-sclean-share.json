@@ -1,0 +1,25 @@
+{
+ "note": "A10.1 item 3 planning estimate on stream 7 (tokens and lambda only; no errors computed)",
+ "seeds": {
+  "0": {
+   "ndocs": 100000,
+   "S_clean_share": 0.7307457894736842
+  },
+  "1": {
+   "ndocs": 20000,
+   "S_clean_share": 0.5854298387096775
+  },
+  "2": {
+   "ndocs": 20000,
+   "S_clean_share": 0.7690281818181818
+  },
+  "3": {
+   "ndocs": 20000,
+   "S_clean_share": 0.7127024590163934
+  },
+  "4": {
+   "ndocs": 20000,
+   "S_clean_share": 0.6932909836065574
+  }
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "rows": [
+  {
+   "seed": 0,
+   "rung": "M2",
+   "I_star": 30,
+   "DL_mech_bits": 9499275,
+   "DL_E_bits": 18520814,
+   "coverage_05": 0.9635583333333333,
+   "coverage_075": 0.975795,
+   "median_E": 0.03683642200282164,
+   "mean_E_cap2": 0.10609957275290302,
+   "frac_inf": 0.0018566666666666176,
+   "ndocs": 20000
+  },
+  {
+   "seed": 0,
+   "rung": "M2",
+   "I_star": 56,
+   "DL_mech_bits": 9499275,
+   "DL_E_bits": 18520814,
+   "coverage_05": 0.8915741071428571,
+   "coverage_075": 0.9220973214285715,
+   "median_E": 0.06452261766476422,
+   "mean_E_cap2": 0.22354987988381803,
+   "frac_inf": 0.008086607142857138,
+   "ndocs": 20000
+  },
+  {
+   "seed": 0,
+   "rung": "M3",
+   "I_star": 30,
+   "DL_mech_bits": 29895004,
+   "DL_E_bits": 18058385,
+   "coverage_05": 0.966855,
+   "coverage_075": 0.9777966666666666,
+   "median_E": 0.02716639662590856,
+   "mean_E_cap2": 0.09381509597747173,
+   "frac_inf": 0.001735000000000042,
+   "ndocs": 20000
+  },
+  {
+   "seed": 0,
+   "rung": "M3",
+   "I_star": 56,
+   "DL_mech_bits": 29895004,
+   "DL_E_bits": 18058385,
+   "coverage_05": 0.9034669642857143,
+   "coverage_075": 0.9303151785714285,
+   "median_E": 0.05024511581622003,
+   "mean_E_cap2": 0.1989818264408004,
+   "frac_inf": 0.007475892857142896,
+   "ndocs": 20000
+  },
+  {
+   "seed": 1,
+   "rung": "M2",
+   "I_star": 30,
+   "DL_mech_bits": 9500103,
+   "DL_E_bits": 18498911,
+   "coverage_05": 0.9318166666666666,
+   "coverage_075": 0.9522916666666666,
+   "median_E": 0.0456255851017668,
+   "mean_E_cap2": 0.15786241592807443,
+   "frac_inf": 0.005245000000000055,
+   "ndocs": 20000
+  },
+  {
+   "seed": 1,
+   "rung": "M2",
+   "I_star": 56,
+   "DL_mech_bits": 9500103,
+   "DL_E_bits": 18498911,
+   "coverage_05": 0.8961589285714285,
+   "coverage_075": 0.9254883928571429,
+   "median_E": 0.06361760802085833,
+   "mean_E_cap2": 0.21804128977984197,
+   "frac_inf": 0.008577678571428549,
+   "ndocs": 20000
+  },
+  {
+   "seed": 1,
+   "rung": "M3",
+   "I_star": 30,
+   "DL_mech_bits": 29933933,
+   "DL_E_bits": 18037724,
+   "coverage_05": 0.93948,
+   "coverage_075": 0.957145,
+   "median_E": 0.03269687225781444,
+   "mean_E_cap2": 0.13873516538101432,
+   "frac_inf": 0.0049000000000000155,
+   "ndocs": 20000
+  },
+  {
+   "seed": 1,
+   "rung": "M3",
+   "I_star": 56,
+   "DL_mech_bits": 29933933,
+   "DL_E_bits": 18037724,
+   "coverage_05": 0.9089946428571428,
+   "coverage_075": 0.9343589285714285,
+   "median_E": 0.04676809811159792,
+   "mean_E_cap2": 0.1909204370862221,
+   "frac_inf": 0.007811607142857113,
+   "ndocs": 20000
+  },
+  {
+   "seed": 0,
+   "rung": "M-R0",
+   "I_star": 56,
+   "DL_mech_bits": 82499679,
+   "DL_E_bits": null,
+   "coverage_05": 0.008830357142857143,
+   "coverage_075": 0.017125,
+   "ndocs": 2000,
+   "note": "DL(E) not counted (rung missed; oracle cap 0.658 < 0.85)"
+  },
+  {
+   "seed": 0,
+   "rung": "M-R1",
+   "I_star": 56,
+   "DL_mech_bits": 82499679,
+   "DL_E_bits": null,
+   "coverage_05": 0.017857142857142856,
+   "coverage_075": 0.020107142857142858,
+   "ndocs": 500,
+   "note": "DL(E) not counted (rung missed; oracle cap 0.658 < 0.85)"
+  }
+ ],
+ "ref": {
+  "DL_weights_bits": {
+   "0": 1952060,
+   "1": 1945573
+  },
+  "DL_forward_src_bits": 9928,
+  "oracle_cap": {
+   "0": {
+    "M": 0.6579107142857142,
+    "M1": 0.6723571428571429,
+    "M2": 0.9770714285714286,
+    "M3": 0.9771428571428571
+   }
+  },
+  "frozen_rung": "M2 (first rung of the pre-declared ladder that reaches 0.85 on diagnostics; M'1 skipped, oracle cap 0.672)"
+ }
+}

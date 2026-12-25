@@ -1,0 +1,33 @@
+n_eval: 64
+split: calib
+train:
+  batch: 64
+  d: 64
+  device: cpu
+  heads: 1
+  init_scale: 0.02
+  layers: 2
+  log_every: 50
+  lr: 0.003
+  mlp: false
+  seed: 0
+  steps: 30000
+  weight_decay: 0.0
+universe:
+  K: 8
+  T: 64
+  alpha: 4.0
+  fact_prob: 0.0
+  n_docs: 16384
+  n_keys: 0
+  seed: 0
+  zipf_s: 1.0
+converge:
+  rule: final20
+  every: 500
+  tol: 0.001
+  min_steps: 5000
+  n_monitor: 256
+snapshots:
+- 3000
+data_stream: 100

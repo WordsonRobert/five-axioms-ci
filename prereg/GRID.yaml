@@ -1,0 +1,27 @@
+# PROPOSED, redrafted after AUTHOR DECISIONS 2026-12-22 (B3). Needs the author's approval.
+status: PROPOSED
+centre: {universe: {K: 8, T: 64, alpha: 4.0, n_docs: 16384}, train: {steps: 3000, batch: 64, lr: 0.003, weight_decay: 0.0, d: 64, layers: 2, init_scale: 0.02}}
+calibration: centre            # never part of the test grid. 16384 docs: at 1024 the models memorise (see DECISIONS.md, FINDING-1)
+calibration_seeds: [0, 1, 2, 3, 4]
+test_seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+architectures: {attn: {mlp: false}, attn_mlp: {mlp: true}, gpt4: {mlp: true, d: 448, layers: 4, heads: 8}}
+eval_docs: 64                  # stream 3, same for every seed
+test:                          # one factor at a time around the centre
+  alpha_1:   {universe: {alpha: 1.0}}
+  alpha_2:   {universe: {alpha: 2.0}}
+  alpha_8:   {universe: {alpha: 8.0}}
+  alpha_16:  {universe: {alpha: 16.0}}
+  K_4:       {universe: {K: 4}}
+  K_16:      {universe: {K: 16}}
+  T_32:      {universe: {T: 32}}
+  T_128:     {universe: {T: 128}}
+  zipf_0.5:  {universe: {n_keys: 16, fact_prob: 0.5, zipf_s: 0.5}}
+  zipf_1.5:  {universe: {n_keys: 16, fact_prob: 0.5, zipf_s: 1.5}}
+  init_small: {train: {init_scale: 0.005}}   # timing hypotheses only (not H1-H3)
+  init_large: {train: {init_scale: 0.05}}    # timing hypotheses only (not H1-H3)
+  l2_1e-4:   {train: {l2: 1.0e-4}}       # coupled L2: its strength enters the theory as lambda
+  l2_1e-3:   {train: {l2: 1.0e-3}}
+development:                   # for theory revision; never part of the held-out grid; values not used in `test`
+  dev_alpha_6: {universe: {alpha: 6.0}}
+  dev_facts:   {universe: {n_keys: 16, fact_prob: 0.5, zipf_s: 1.0}}   # allows binning by fact frequency (D0a could not: the centre has no facts)
+timing_arm: {optimizer: sgd, lr: 0.3, l2: 0.0}   # H5-H8 and stage-order reversal; lr to be set on the calibration centre

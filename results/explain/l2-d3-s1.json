@@ -1,0 +1,27 @@
+{
+ "seed": 1,
+ "adv": {
+  "i_attn2_from_M": 0.19830779535979887,
+  "ii_clamp_layer1": 0.2808254250265109,
+  "iii_Mlin_vs_M": 0.4094572210086057,
+  "iii_net_vs_Mlin": 2.0883272802280364,
+  "err": 1.8185105631023666
+ },
+ "rand": {
+  "i_attn2_from_M": 0.025906985551003462,
+  "ii_clamp_layer1": 0.07999906285140919,
+  "iii_Mlin_vs_M": 0.9800923601188675,
+  "iii_net_vs_Mlin": 0.9861515003587898,
+  "err": 0.10222980694161073
+ },
+ "removal_adv": {
+  "i_attn2_from_M": 0.8909504297728758,
+  "ii_clamp_layer1": 0.8455739379663406
+ },
+ "removal_rand": {
+  "i_attn2_from_M": 0.7465809011475448,
+  "ii_clamp_layer1": 0.21745853538487836
+ },
+ "H_A4_real": true,
+ "H_A1_support_clamp": true
+}

@@ -1,0 +1,7 @@
+\NeedsTeXFormat{LaTeX2e}\ProvidesPackage{fx}
+\RequirePackage{xcolor}
+\input{generated/numbers.tex}
+% \fx{key}: a number generated from results/ (analysis/paper_numbers.py). Missing keys render red and are counted by check_numbers.
+\newcommand{\fx}[1]{\ifcsname fx@#1\endcsname\csname fx@#1\endcsname\else\textcolor{red}{\textbf{[MISSING:#1]}}\fi}
+% \fxTODO{what}: a result that needs the GPU / the registered held-out runs. Never filled by hand.
+\newcommand{\fxTODO}[1]{\textcolor{blue}{\textbf{[GPU/held-out: #1]}}}
