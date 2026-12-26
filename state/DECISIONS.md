@@ -581,3 +581,24 @@ Quoted from the author's message:
 - Pending: the author's decision.
 
 **DIAGNOSTICS:** none recorded for look 1.
+
+### FC-AMEND-FR: author decision on seeds 3 and 4 (2026-12-26)
+**Author decision, verbatim:**
+
+> Decision 1: Option B, with these guardrails. Log this verbatim in AMENDMENTS and DECISIONS before changing any code.
+>
+> 1. One fix only: in fiveax/fc/dsl_tables.py, enclose r in a rigorous interval exactly the way the other five tables do. No other procedure change. The AMENDMENTS entry must include the full diff and what had been seen when the fix was decided: look-1 results for seeds 0 and 1, seed 2's drawn sample (no E computed), the Fr self-check failures on seeds 3 and 4, and that seeds 3 and 4 have not been drawn.
+> 2. Show it only widens: on all five seeds, every new Fr radius ≥ the old one, and new E ≥ old E on every pair where both exist (diagnostic and look-1). If this fails anywhere, stop and report.
+> 3. Re-run the generator self-check on all five seeds with the fixed code, and report the worst entry vs radius for every table, before drawing seeds 3 and 4.
+> 4. Seeds 0 and 1: regenerate T0/T1, re-run their Lean table checks, re-prove fc5_s0/fc5_s1 (standard axioms only), and re-pin the changed files with a hash refresh. Recompute look-1 E on the same, already-drawn samples at the same α. This is a re-evaluation of look 1 under the amendment, not a new look. Report old vs new coverage, CP bound, violations and fallback rate side by side.
+> 5. Then run seeds 2–4 with the fixed procedure: seed 2 on its already-drawn sample, seeds 3 and 4 drawn exactly as pre-registered.
+> 6. The fix is final. If the fixed procedure still fails to produce a valid certificate for any seed (self-check or Lean table check), that seed counts as a confirmation failure, with no second fix. Infrastructure failures (timeouts, OOM) are not procedure failures; rerun those.
+> 7. For the paper, report both readings: strict (procedure as originally frozen, giving B4, blocked by this bug) and amended, with the full diagnosis.
+>
+> Decision 2: agreed, don't evaluate seed 2 until the fix is in.
+>
+> CI: let the current diag run finish as a test of the CI setup. Then give me the plan for regenerating and kernel-checking T0–T4 with the split workflow, and the new diag/look1 dispatch on the new tables.
+
+- **Why (author):** option B of the options I presented: the rounding of r is a soundness bug in table construction; the fix can only enlarge E; one procedure for all five seeds.
+- **Alternatives presented and not chosen:** A (count seeds 3 and 4 as failed, B4), C (fix only the confirmation seeds), D (report them as not certified, without B4).
+- **Full record:** AMENDMENTS FC-AMEND-FR.

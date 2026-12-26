@@ -1,0 +1,61 @@
+import FiveAxioms.A8.S4.Data
+import FiveAxioms.Defs
+import FiveAxioms.ExplainDefs
+import FiveAxioms.FC.GChk
+import FiveAxioms.FC.HSem
+import FiveAxioms.FC.MatL
+import FiveAxioms.FC.PChk
+import FiveAxioms.FC.RChk
+import FiveAxioms.FC.T4.Frames
+import FiveAxioms.FC.T4.GFrames
+import FiveAxioms.FC.T4.NX_D
+import FiveAxioms.FC.T4.PFrames
+import FiveAxioms.FC.T4.RFrames
+import FiveAxioms.FC.T4.VFrames
+import FiveAxioms.FC.TabChk
+import FiveAxioms.FC.VChk
+import FiveAxioms.FC.W4
+import FiveAxioms.FCDefs
+import FiveAxioms.L2BDefs
+
+/-! FC6 row identities of Y1A, rows 32..63, seed 4 (generated). -/
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+namespace FiveAxioms.FC.T4
+open FiveAxioms.FC.Tab
+
+theorem Y1A_row_32 : Y1A.getD 32 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 32 [] := by decide +kernel
+theorem Y1A_row_33 : Y1A.getD 33 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 33 [] := by decide +kernel
+theorem Y1A_row_34 : Y1A.getD 34 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 34 [] := by decide +kernel
+theorem Y1A_row_35 : Y1A.getD 35 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 35 [] := by decide +kernel
+theorem Y1A_row_36 : Y1A.getD 36 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 36 [] := by decide +kernel
+theorem Y1A_row_37 : Y1A.getD 37 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 37 [] := by decide +kernel
+theorem Y1A_row_38 : Y1A.getD 38 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 38 [] := by decide +kernel
+theorem Y1A_row_39 : Y1A.getD 39 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 39 [] := by decide +kernel
+theorem Y1A_row_40 : Y1A.getD 40 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 40 [] := by decide +kernel
+theorem Y1A_row_41 : Y1A.getD 41 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 41 [] := by decide +kernel
+theorem Y1A_row_42 : Y1A.getD 42 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 42 [] := by decide +kernel
+theorem Y1A_row_43 : Y1A.getD 43 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 43 [] := by decide +kernel
+theorem Y1A_row_44 : Y1A.getD 44 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 44 [] := by decide +kernel
+theorem Y1A_row_45 : Y1A.getD 45 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 45 [] := by decide +kernel
+theorem Y1A_row_46 : Y1A.getD 46 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 46 [] := by decide +kernel
+theorem Y1A_row_47 : Y1A.getD 47 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 47 [] := by decide +kernel
+theorem Y1A_row_48 : Y1A.getD 48 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 48 [] := by decide +kernel
+theorem Y1A_row_49 : Y1A.getD 49 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 49 [] := by decide +kernel
+theorem Y1A_row_50 : Y1A.getD 50 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 50 [] := by decide +kernel
+theorem Y1A_row_51 : Y1A.getD 51 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 51 [] := by decide +kernel
+theorem Y1A_row_52 : Y1A.getD 52 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 52 [] := by decide +kernel
+theorem Y1A_row_53 : Y1A.getD 53 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 53 [] := by decide +kernel
+theorem Y1A_row_54 : Y1A.getD 54 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 54 [] := by decide +kernel
+theorem Y1A_row_55 : Y1A.getD 55 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 55 [] := by decide +kernel
+theorem Y1A_row_56 : Y1A.getD 56 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 56 [] := by decide +kernel
+theorem Y1A_row_57 : Y1A.getD 57 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 57 [] := by decide +kernel
+theorem Y1A_row_58 : Y1A.getD 58 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 58 [] := by decide +kernel
+theorem Y1A_row_59 : Y1A.getD 59 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 59 [] := by decide +kernel
+theorem Y1A_row_60 : Y1A.getD 60 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 60 [] := by decide +kernel
+theorem Y1A_row_61 : Y1A.getD 61 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 61 [] := by decide +kernel
+theorem Y1A_row_62 : Y1A.getD 62 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 62 [] := by decide +kernel
+theorem Y1A_row_63 : Y1A.getD 63 [] = (mmT W.S4_Wq2 W.S4_Wk2).getD 63 [] := by decide +kernel
+end FiveAxioms.FC.T4

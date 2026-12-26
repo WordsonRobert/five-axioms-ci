@@ -193,6 +193,8 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1])
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--audit-docs", action="store_true")
+    ap.add_argument("--reeval", help="re-evaluate an already-drawn look under an amendment (e.g. FC-AMEND-FR): never draws; "
+                                      "ledger event 'reeval'; writes results/fc-look<k>-s<seeds>-<REEVAL>.json")
     a = ap.parse_args()
     t00 = time.time()
     log = lambda m: print(f"[{time.time() - t00:7.1f}s] {m}", flush=True)
@@ -219,7 +221,12 @@ def main() -> None:
         sha = sample_sha(k, s, stream, ISTAR, X, pos)
         if tag == "DEC":
             prev = [r for r in ledger_rows() if r.get("look") == k and r.get("seed") == s and r.get("event") == "draw"]
-            if prev:
+            if a.reeval:
+                assert prev and prev[0]["sample_sha256"] == sha, "re-evaluation needs the identical, already-ledgered sample"
+                ledger_append({"look": k, "seed": s, "event": "reeval", "amendment": a.reeval, "sample_sha256": sha, "code_commit": head(),
+                               "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+                log(f"seed {s}: re-evaluation under {a.reeval} of the ledgered sample")
+            elif prev:
                 assert prev[0]["sample_sha256"] == sha, "a different sample is already in the ledger for this look and seed"
                 ledger_append({"look": k, "seed": s, "event": "rerun", "sample_sha256": sha, "code_commit": head(),
                                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
@@ -237,7 +244,7 @@ def main() -> None:
     design = [str(s) for s in (0, 1) if str(s) in res["seeds"]]
     if len(design) == 2:
         res["GO"] = all(res["seeds"][s]["cp_lower"] > GO_LOWER for s in design)
-    dst = (ROOT / f"results/fc-look{k}-s{''.join(map(str, a.seeds))}.json") if tag == "DEC" else \
+    dst = (ROOT / f"results/fc-look{k}-s{''.join(map(str, a.seeds))}{'-' + a.reeval if a.reeval else ''}.json") if tag == "DEC" else \
         (ROOT / f"results/explain/fc-look-diag-n{n}-s{''.join(map(str, a.seeds))}.json")
     dst.write_text(json.dumps(res, indent=1))
     log(f"wrote {dst.relative_to(ROOT)}" + (f"; GO = {res['GO']}" if "GO" in res else ""))

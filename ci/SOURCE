@@ -1,2 +1,2 @@
-main repository HEAD 6de0d61a74d430675baca5a4e57a4fcb18db8f5b (descendant of d5d67bf, the HEAD at the author's GO for look 1; the 345 pinned files are byte-identical to d5d67bf: yes)
-pinned files: 345 (tools/gates/protected.txt; SHA-256 in ci/FROZEN.sha256, checked by every fc7-audit job)
+main repository HEAD 01e4362753abc807c0ec6fda2ac4212dc0e05332
+pinned files: 345 (tools/gates/protected.txt; SHA-256 in ci/FROZEN.sha256 = /etc/fiveax/FROZEN.sha256 as refreshed by FC-PIN-3 for the 8 T0/T1 Fr files under FC-AMEND-FR; checked by every fc7-audit job)

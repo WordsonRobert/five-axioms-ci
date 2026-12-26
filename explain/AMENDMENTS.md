@@ -628,3 +628,238 @@ The other five H frames stay at most 0.04 of their radius on every seed.
 
 The summary and packaging rules of FC-CI-SPLIT are unchanged: only this run's evidence counts, and missing evidence fails the run.
 **Dispatch order unchanged:** diag must pass, then the author's OK, then look1 with prep_run_id.
+
+### FC-AMEND-FR: enclosure of r in the Fr frame (author decision, 2026-12-26)
+**Author decision, verbatim (logged before any code change):**
+
+> Decision 1: Option B, with these guardrails. Log this verbatim in AMENDMENTS and DECISIONS before changing any code.
+>
+> 1. One fix only: in fiveax/fc/dsl_tables.py, enclose r in a rigorous interval exactly the way the other five tables do. No other procedure change. The AMENDMENTS entry must include the full diff and what had been seen when the fix was decided: look-1 results for seeds 0 and 1, seed 2's drawn sample (no E computed), the Fr self-check failures on seeds 3 and 4, and that seeds 3 and 4 have not been drawn.
+> 2. Show it only widens: on all five seeds, every new Fr radius ≥ the old one, and new E ≥ old E on every pair where both exist (diagnostic and look-1). If this fails anywhere, stop and report.
+> 3. Re-run the generator self-check on all five seeds with the fixed code, and report the worst entry vs radius for every table, before drawing seeds 3 and 4.
+> 4. Seeds 0 and 1: regenerate T0/T1, re-run their Lean table checks, re-prove fc5_s0/fc5_s1 (standard axioms only), and re-pin the changed files with a hash refresh. Recompute look-1 E on the same, already-drawn samples at the same α. This is a re-evaluation of look 1 under the amendment, not a new look. Report old vs new coverage, CP bound, violations and fallback rate side by side.
+> 5. Then run seeds 2–4 with the fixed procedure: seed 2 on its already-drawn sample, seeds 3 and 4 drawn exactly as pre-registered.
+> 6. The fix is final. If the fixed procedure still fails to produce a valid certificate for any seed (self-check or Lean table check), that seed counts as a confirmation failure, with no second fix. Infrastructure failures (timeouts, OOM) are not procedure failures; rerun those.
+> 7. For the paper, report both readings: strict (procedure as originally frozen, giving B4, blocked by this bug) and amended, with the full diagnosis.
+>
+> Decision 2: agreed, don't evaluate seed 2 until the fix is in.
+>
+> CI: let the current diag run finish as a test of the CI setup. Then give me the plan for regenerating and kernel-checking T0–T4 with the split workflow, and the new diag/look1 dispatch on the new tables.
+
+**State when the fix was decided (seen first):**
+- Look-1 results for seeds 0 and 1 (results/fc-look1-s01.json, code 50bbd7e): seed 0 coverage 0.9035, CP lower 0.8964; seed 1 coverage 0.9123, CP lower 0.9055; 0 violations; fallback 0.87% and 0.68%; GO.
+- Seed 2: look-1 sample drawn and ledgered (sha256 57c1e7aa9a3d8f4a9a4063b0263174280ae57790bfd71a31da4f73c3dcaa8299). No E computed on it.
+- Seeds 3 and 4: fc6_htab Fr self-check failures (seed 3: 1 of 4,032 entries over radius, ratio 1.0044; seed 4: 11 entries, ratio 1.8752). Their FC3 files and the diagnosis are in FC-CONF-PREP.
+- Seeds 3 and 4: not drawn.
+- **Status:** PENDING. The diff, the widening check and the self-check results are added below as each step completes.
+
+**Step 1: the fix (fiveax/fc/dsl_tables.py only; sha256 75d6f9c0… → 96ad073d…).**
+Lean's frame is `RQ = cent64(hadL gf (ucol U t))`, which is 512 · P(g_f ⊙ (U − mean_K U)). The old code took the float `r = P(g_f ⊙ Uc)` (analysis/fc2_twin.py:12) as an exact point. The new code computes the same expression in outward-rounded interval arithmetic, with the centring inside the intervals, as the Fq/qy frames do (`centre(iv.pt(qV))`). No other line changed.
+```diff
+diff --git a/fiveax/fc/dsl_tables.py b/fiveax/fc/dsl_tables.py
+index 1a6a4df..32cf97b 100644
+--- a/fiveax/fc/dsl_tables.py
++++ b/fiveax/fc/dsl_tables.py
+@@ -20,10 +20,12 @@ def to_tab(x: I) -> dict[str, Any]:
+ 
+ def frames(tbv: Tables) -> dict[str, I]:
+     """frame vectors (columns) for the projections, as interval matrices [64, r]."""
+-    w = tbv.w; g2, b2 = w.ln[1]
++    w = tbv.w; g2, b2 = w.ln[1]; gf = w.ln[2][0]
+     pq = centre(iv.pt(tbv.qV.T)); pq = I(pq.lo.T.copy(), pq.hi.T.copy())                    # P q_r
+     Wo_pq = iv.bmm(iv.pt(w.Wo[1]), pq, "ab,bc->ac"); WvWo_pq = iv.bmm(iv.pt(w.Wv[1]), Wo_pq, "ab,bc->ac")
+-    Wo_r = iv.matmul(iv.pt(w.Wo[1]), tbv.r); WvWo_r = iv.bmm(iv.pt(w.Wv[1]), Wo_r, "ab,bc->ac")
++    Ui = iv.pt(w.U); mu = Ui.sum(-1) * (1.0 / Ui.lo.shape[-1]); gU = iv.pt(gf[:, None]) * (Ui - I(mu.lo[:, None], mu.hi[:, None]))
++    rr = centre(I(gU.lo.T.copy(), gU.hi.T.copy())); rr = I(rr.lo.T.copy(), rr.hi.T.copy())   # r = P(gf * Uc) enclosed (FC-AMEND-FR)
++    Wo_r = iv.bmm(iv.pt(w.Wo[1]), rr, "ab,bc->ac"); WvWo_r = iv.bmm(iv.pt(w.Wv[1]), Wo_r, "ab,bc->ac")
+     g = iv.pt(g2[:, None])
+     return dict(al=iv.pt(tbv.al), be=iv.pt(tbv.be), pV=iv.pt(tbv.pV), Fq=g * WvWo_pq, Fr=g * WvWo_r, qy=pq,
+                 _cq=iv.bmm(iv.pt(b2[None]), WvWo_pq, "ab,bc->ac")[0], _cr=iv.bmm(iv.pt(b2[None]), WvWo_r, "ab,bc->ac")[0])
+```
+**Step 2: it only widens (DIAGNOSTICS stream 8; old and new tables built from the same Tables object; scratch script `widen.py`).**
+- Only H_Fr and V_Fr change, in centre and radius. All other tables are identical in points and radii. The largest table radius, which is the FC3 frozen value, is unchanged.
+
+  | Seed | H_Fr radius old → new | V_Fr radius old → new | Pairs (64 contexts) | new E < old E | Largest increase | Coverage at 0.5, old = new |
+  |---|---|---|---|---|---|---|
+  | 0 | 7.20e-17 → 1.58e-16 | 2.43e-16 → 3.38e-16 | 3,584 | 0 | 1.6e-13 | 0.8901 |
+  | 1 | 1.14e-16 → 2.60e-16 | 4.03e-16 → 5.68e-16 | 3,584 | 0 | 7.2e-12 | 0.9029 |
+  | 2 | 8.96e-17 → 2.02e-16 | 3.38e-16 → 4.82e-16 | 3,456 | 0 | 6.4e-14 | 0.9320 |
+  | 3 | 1.19e-16 → 2.71e-16 | 3.88e-16 → 5.80e-16 | 3,584 | 0 | 1.5e-13 | 0.8398 |
+  | 4 | 9.39e-17 → 2.00e-16 | 3.04e-16 → 4.17e-16 | 3,584 | 0 | 1.8e-13 | 0.9294 |
+
+- No pair changed between finite and infinite. No pair crossed 0.5.
+- The old Fr intervals are not contained in the new ones, because their centres were shifted by r's rounding. That is the bug; the check here is on radii and on E.
+- The exact-rational mirror comparison (fc_look --diag) and the look-1 pairwise comparison (against the exact per-pair E stored in results/fc-look1-s01.json) are reported below as they complete.
+
+**Step 3: generator self-checks, fixed code, all five seeds.** All seven generators exit 0 on every seed. The import-layout procedure was used, run in a scratch worktree.
+
+Worst |deviation| / radius per table, from recorders inserted before each self-check assert in scratch copies (`instrument.py`). The plain generators then reproduced byte-identical output.
+
+| Table | s0 | s1 | s2 | s3 | s4 |
+|---|---|---|---|---|---|
+| H_al | 0.0185 | 0.0219 | 0.0394 | 0.0209 | 0.0185 |
+| H_be | 0.0121 | 0.0147 | 0.0140 | 0.0118 | 0.0194 |
+| H_pV | 0.0207 | 0.0272 | 0.0223 | 0.0225 | 0.0189 |
+| H_qy | 0.0201 | 0.0190 | 0.0206 | 0.0140 | 0.0186 |
+| H_Fq | 0.0114 | 0.0076 | 0.0068 | 0.0095 | 0.0051 |
+| H_Fr | 0.0019 | 0.0019 | 0.0020 | 0.0028 | 0.0017 |
+| V_al | 0.0030 | 0.0026 | 0.0035 | 0.0032 | 0.0043 |
+| V_be | 0.0028 | 0.0024 | 0.0025 | 0.0029 | 0.0018 |
+| V_pV | 0.0024 | 0.0016 | 0.0021 | 0.0027 | 0.0024 |
+| V_qy | 0.0051 | 0.0053 | 0.0044 | 0.0074 | 0.0026 |
+| V_Fq | 0.0011 | 0.0016 | 0.0011 | 0.0009 | 0.0006 |
+| V_Fr | 0.0004 | 0.0005 | 0.0007 | 0.0005 | 0.0007 |
+| nRa | 0.0011 | 0.0012 | 0.0009 | 0.0009 | 0.0009 |
+| sR | 0.0052 | 0.0056 | 0.0042 | 0.0068 | 0.0049 |
+| nPR | 0.0062 | 0.0062 | 0.0042 | 0.0063 | 0.0046 |
+| psi1 | 0.0262 | 0.0095 | 0.0299 | 0.0200 | 0.0150 |
+| nv1 | 0.0040 | 0.0038 | 0.0030 | 0.0046 | 0.0036 |
+| nEt2 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+
+- gram and einst have only exact pass/fail checks; both pass on every seed.
+- Before the fix, H_Fr was at 0.396, 0.715, 0.906, 1.004 and 1.875 of its radius for seeds 0–4.
+
+**Changed generated files.** Per seed exactly six Lean files change, one line each: Frames, HTab, H_Fr_D, VFrames, VTab, V_Fr_D. fc6-htab/vtab-s<seed>.json also change.
+- **Pinned (8):** FC/T0 and FC/T1 Frames.lean, H_Fr_D.lean, VFrames.lean, V_Fr_D.lean. They need the author's hash refresh, because the agent cannot change pinned files.
+- FC/T3 and FC/T4 now build: 378 files each.
+
+**Step 2, exact E (exact-rational mirror, fc_look --diag 1000, stream 8; old tables in the main tree, new tables in a scratch tree).**
+
+| Seed | Pairs | new < old | Equal (= fallback pairs) | Largest increase | Coverage old / new | Violations |
+|---|---|---|---|---|---|---|
+| 0 | 1,000 | 0 | 4 | 2.25e-14 | 0.905 / 0.905 | 0 / 0 |
+| 1 | 1,000 | 0 | 12 | 4.53e-14 | 0.902 / 0.902 | 0 / 0 |
+| 2 | 1,000 | 0 | 4 | 2.24e-14 | 0.938 / 0.938 | 0 / 0 |
+| 3 | 1,000 | (no old tables) | – | – | – / 0.865 | 0 |
+| 4 | 1,000 | (no old tables) | – | – | – / 0.945 | 0 |
+
+- No fallback status changed on any pair.
+- Evidence: results/explain/fc-amend-fr-mirror-old-n1000-s012.json and -new-n1000-s01234.json.
+- The look-1 pairwise check will be made at the step-4 re-evaluation, against the exact per-pair E stored in results/fc-look1-s01.json.
+
+**Hashes before any seed 2–4 E (step 5 inputs).**
+- Manifest results/explain/fc-amend-fr-s234-files.sha256 (sha256 cff5736f9487700e0028fcf207894bc5e498a1362a31f0183f82bbb16ef7c351) covers 1,153 files:
+  - dsl_tables.py (96ad073d…);
+  - the FC3 JSONs for seeds 2–4;
+  - fc6-{htab,vtab,rtab,etab}-s{2,3,4}.json;
+  - every file of FC/T2, FC/T3 and FC/T4.
+- The same hashes are in the ledger entry `"amendment": "FC-AMEND-FR"`.
+- **FC-CONF-PREP's T2 manifest is superseded for H_Fr/V_Fr:** six T2 files changed under the fix.
+
+**T0/T1 re-pin set, staged for the author (not applied).**
+- 12 Lean files and 4 fc6 JSONs. The pinned ones are T0/T1 Frames, H_Fr_D, VFrames and V_Fr_D.
+- New hashes:
+  - T0: Frames 78998bf6…, H_Fr_D edbe9567…, VFrames 84c10dc4…, V_Fr_D 4e25d797…
+  - T1: Frames 17834266…, H_Fr_D e58c6141…, VFrames 771589d1…, V_Fr_D 9759a6d0…
+- The full list is in REPIN.sha256 of the re-pin package.
+
+### FC-CI-SPLIT-3 (CI tooling only; 2026-12-26)
+**Diag run 51985781989 (five-axioms-ci 3e2a109, from 6de0d61):**
+- The plan job, all 3 generic waves and seed 0's first seed wave passed.
+  - Generic A8 data took 800 s and 547 s on the runners.
+  - Every generic module exited 0.
+- Seed 1's first wave failed in 3 minutes at `lake exe cache get`: `lake: command not found`.
+  - Its Tools step had run `curl … | sh` without pipefail. A failed elan download therefore installed nothing and still exited 0. This is an infrastructure failure, not a code or procedure failure.
+- Every later job was skipped. The summary refused, listing seed 1's 4 missing items.
+
+**Fix (CI tooling only):**
+- **elan:** downloaded to a file, up to 5 attempts with back-off. The job fails with `ELAN NOT INSTALLED` unless `~/.elan/bin/lake` exists.
+- **Mathlib cache:** `lake exe cache get` is retried up to 3 times. The step fails if all attempts fail.
+- **Results branch:** now `ci/fc7-<mode>-results-<run_id>-<run_attempt>`, so a "Re-run failed jobs" attempt can push its own results instead of colliding with the first attempt's branch.
+
+**Not re-run:** the run is not re-dispatched. Its seed trees are superseded by FC-AMEND-FR, which changes T0/T1. The next diag runs on the regenerated tables.
+
+### FC-PIN-3 and FC-REEVAL (author approval, 2026-12-26)
+**Author approval, verbatim (logged before applying either):**
+
+> Both approved.
+>
+> 1. T0/T1 re-pin (FC-PIN-3): authorised as you describe: copy the 16 files in, keep the pinned ones read-only, refresh FROZEN.sha256 with freeze.py freeze, confirm it still lists 345 files, and log it as FC-PIN-3 with old→new hashes. Include a diff summary showing the pinned changes are confined to the Fr frames/tables, and say why HTab, VTab and the 4 JSONs changed (only where they depend on Fr). If anything else changed, stop and report.
+>
+> 2. --reeval patch to analysis/fc_look.py: authorised. Conditions: behaviour without --reeval is unchanged (run the existing unit tests, plus a check that normal mode on a fake FC0 hash gives byte-identical output to the old script); --reeval verifies the sample against the ledger by hash; and results/fc-look1-s01.json keeps the same SHA-256 before and after (record both). Log the patch in AMENDMENTS.
+>
+> Order: don't wait for diag for the local work. Right after the re-pin, run the look-1 re-evaluation (step 4) and then the seeds 2–4 evaluation (step 5) locally, in parallel with the conf and diag CI runs. Certification rules are unchanged: any seed whose tables or fc5 instance fail a kernel check counts as failed, seeds 0/1 under the amendment included.
+>
+> Then send me the bundle with push commands and dispatch steps for conf and diag, to run in parallel. Look1 still waits for my OK after diag passes.
+
+**FC-PIN-3, applied 2026-12-26.**
+- The 16 staged files were copied in. The 8 pinned ones are read-only again (mode 444).
+- `freeze.py freeze` lists **345 files**, and `freeze.py verify` reports OK G1.
+- /etc/fiveax/FROZEN.sha256 went from sha256 9416b63c… to 55b38b44…. Its diff is exactly these 8 entries; no other line changed.
+
+| File | old sha256 | new sha256 |
+|---|---|---|
+| lean/FiveAxioms/FC/T0/Frames.lean (pinned) | b8d7e520ec4ec4cb17849f1cc4b09c82842aaf087a0925df93b773b0698ed32b | 78998bf6c152ae0b93ec3e01cc65d101c7ac6504f8bcd0106e741ad4db421b46 |
+| lean/FiveAxioms/FC/T0/HTab.lean | ac5294a4be912ac7fba91c6d5e7c02681e69b27abc8a51b303e96ff7ed00da9c | f8e7dc84c23770bed87a89026cc46bc8c78973e0a35d8003a5092945f31dee40 |
+| lean/FiveAxioms/FC/T0/H_Fr_D.lean (pinned) | aff3df02bf8ae98451b6591a9b5354a33ed4be9ec6483afcb9ee8b6e1cb74931 | edbe95678b2d65528f9830ba33e9eb5d02271ac4d903bbcf6f0c26f7a6796fe0 |
+| lean/FiveAxioms/FC/T0/VFrames.lean (pinned) | 9ead64f138f0255f11ace3a23776fbecc11d781854e71cf6352f147ca75986f3 | 84c10dc44cdb3288cc02416fedc3bcbe377be9dab7dedaf2555eb731adac638c |
+| lean/FiveAxioms/FC/T0/VTab.lean | 3706170f2eac25ce13dd8d8aef06c1d717f89134356f2d3fb40f89dbd1b3a95d | 7eb3cc2a08ba6d6e82306c24a710343e35cd281dd07cb1132028bec287634a89 |
+| lean/FiveAxioms/FC/T0/V_Fr_D.lean (pinned) | d269eddfd649fc96d454f00b46437daaadca481278c42737b4ed81d15578fd15 | 4e25d79747a814e262a335b03d188fdb2448e0b9bc26fe965f879c9b0f3e9962 |
+| lean/FiveAxioms/FC/T1/Frames.lean (pinned) | b4ca26306f3f0eae142cdcfcd319f06bc8716dec4bfd8eb57d95b476fc888ad7 | 17834266b72c7bd504e5e07bced46251c2f2d8da4ec93134c17c5dfc87b36b9b |
+| lean/FiveAxioms/FC/T1/HTab.lean | 09c512479829d48d0d2f60a930773378b76464839e412f225137be0f256eea1f | 7de646b419bf87b57bf287130c9b9fe2b1f8676325093ca6706e0b68ab73c93d |
+| lean/FiveAxioms/FC/T1/H_Fr_D.lean (pinned) | 891b015d3c7702764bcca4437c5c5f33148fec00edb6d9e52daa6e7cf976eeca | e58c6141ae503b32915f1e61c3357074cebccdc852a4513f13a2d97d0a1ae203 |
+| lean/FiveAxioms/FC/T1/VFrames.lean (pinned) | 13c7980e779f396c5afde1091a67318f119b0688742d7d1a19c4047a6f61e7f4 | 771589d16359d5667e4a88a6d4d2ccb8af22ec2b1259aa83bc6bd9503fdaa149 |
+| lean/FiveAxioms/FC/T1/VTab.lean | ae94c3c85dbea4dd5c9f278549e1cbbae36a1146326b88647b42ff69f8daa862 | 5abe133aac6dac11d7433546bb35e45cf7048ce15beb3f56a8c86a00315e1a41 |
+| lean/FiveAxioms/FC/T1/V_Fr_D.lean (pinned) | a354b55619da9bd0ff0eeb55876eadabc9198e030999d2b8cb80e791d2bf1b7f | 9759a6d05900d89163959957ecfd609241bbad13bf4c0a2126551e92d8705650 |
+| results/explain/fc6-htab-s0.json | 33fa0d622246f7c29e7402412e965fba5ad7c329e1cce7367acf4c790112c6de | f74c005a9c06dd25a4ef950d6e1601b530ef2d6b4685598e347ac9f415b2a379 |
+| results/explain/fc6-htab-s1.json | 3dce88057dd46be12d668409708af8f3050e54dbe48876f1e4a954cadac7238b | f5a1cfb20bfc156e60c309aa3c9aa09d1e637542a940f178adf28228720ad352 |
+| results/explain/fc6-vtab-s0.json | da6bdc2e86efb7827ea37eba776c0bd957b7756f2551e3d443f1ac84649af33d | 5e46ac0e5edbb7d9c609312e69ed65f6fe5523f27c8a31f73f06856b3c3a25a4 |
+| results/explain/fc6-vtab-s1.json | 0a64f9f36d74e9d00976d39ee21529718e99bf2e96e95a781e9bc160ec045259 | 60310b818ed46a88efb337cb0f23a36f19ffbc6ce5fce7c447affd70f3fab764 |
+
+**Diff summary: every change is an Fr entry, one changed line per Lean file.** Checked by line diff and, for the JSONs, by a key-path diff.
+- **Frames.lean:** `H_Fr_RADN`, the integer radius of the H_Fr check.
+- **H_Fr_D.lean:** `HP_Fr`, the packed H_Fr points.
+- **VFrames.lean:** `V_Fr_RADN`.
+- **V_Fr_D.lean:** `VP_Fr`, the packed V_Fr points.
+- **HTab.lean and VTab.lean (not pinned):** only the doc comment `**H_Fr certified** (radius … ≤ RADN/…)` and its V counterpart, which quote the Fr radius. No definition or theorem changed.
+- **fc6-htab-s0/s1.json and fc6-vtab-s0/s1.json:** only the keys `Fr.RADN` and `Fr.rad`, the generator's record of the same radius.
+- Nothing else in FC/T0 or FC/T1 changed.
+
+**FC-REEVAL: `--reeval` option of analysis/fc_look.py.** sha256 changed from the committed version to 7f902874…; the diff is below.
+```diff
+--- analysis/fc_look.py	2026-12-25 18:51:14.537921002 +0000
++++ analysis/fc_look.py (new)	2026-12-26 19:58:07.369059897 +0000
+@@ -193,6 +193,8 @@
+     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1])
+     ap.add_argument("--jobs", type=int, default=4)
+     ap.add_argument("--audit-docs", action="store_true")
++    ap.add_argument("--reeval", help="re-evaluate an already-drawn look under an amendment (e.g. FC-AMEND-FR): never draws; "
++                                      "ledger event 'reeval'; writes results/fc-look<k>-s<seeds>-<REEVAL>.json")
+     a = ap.parse_args()
+     t00 = time.time()
+     log = lambda m: print(f"[{time.time() - t00:7.1f}s] {m}", flush=True)
+@@ -219,7 +221,12 @@
+         sha = sample_sha(k, s, stream, ISTAR, X, pos)
+         if tag == "DEC":
+             prev = [r for r in ledger_rows() if r.get("look") == k and r.get("seed") == s and r.get("event") == "draw"]
+-            if prev:
++            if a.reeval:
++                assert prev and prev[0]["sample_sha256"] == sha, "re-evaluation needs the identical, already-ledgered sample"
++                ledger_append({"look": k, "seed": s, "event": "reeval", "amendment": a.reeval, "sample_sha256": sha, "code_commit": head(),
++                               "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
++                log(f"seed {s}: re-evaluation under {a.reeval} of the ledgered sample")
++            elif prev:
+                 assert prev[0]["sample_sha256"] == sha, "a different sample is already in the ledger for this look and seed"
+                 ledger_append({"look": k, "seed": s, "event": "rerun", "sample_sha256": sha, "code_commit": head(),
+                                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+@@ -237,7 +244,7 @@
+     design = [str(s) for s in (0, 1) if str(s) in res["seeds"]]
+     if len(design) == 2:
+         res["GO"] = all(res["seeds"][s]["cp_lower"] > GO_LOWER for s in design)
+-    dst = (ROOT / f"results/fc-look{k}-s{''.join(map(str, a.seeds))}.json") if tag == "DEC" else \
++    dst = (ROOT / f"results/fc-look{k}-s{''.join(map(str, a.seeds))}{'-' + a.reeval if a.reeval else ''}.json") if tag == "DEC" else \
+         (ROOT / f"results/explain/fc-look-diag-n{n}-s{''.join(map(str, a.seeds))}.json")
+     dst.write_text(json.dumps(res, indent=1))
+     log(f"wrote {dst.relative_to(ROOT)}" + (f"; GO = {res['GO']}" if "GO" in res else ""))
+```
+- **Unit tests:** tests/test_fc_look.py passes (7 tests).
+- **Normal mode is byte-identical.** The old and new scripts were run in DECISION mode with a fake FC0 hash (`f`×40, so a fake stream), a temporary ledger, N = 40 on seed 0 with the real E mirror, a frozen clock and head `c0ffee`. Their outputs match byte for byte:
+  - result JSON: sha256 eb0b14ea…;
+  - ledger: 61db09b3…;
+  - stdout: 3d684350….
+- **`--reeval` checks:**
+  - On that ledgered fake sample it logs `{"event": "reeval", "amendment": "FC-AMEND-FR", "sample_sha256": …}`, writes `fc-look1-s0-FC-AMEND-FR.json`, and gives the same per-seed result as normal mode.
+  - With a different sample hash in the ledger, it refuses: `AssertionError: re-evaluation needs the identical, already-ledgered sample`.
+  - With no draw in the ledger, it refuses in the same way. It never draws.
+- **mypy:** one more `no-untyped-call` on the existing `log` lambda (26 → 27). The same pattern already occurs 5 times in main(); analysis/ is not in the strict mypy gate.
+- **results/fc-look1-s01.json, before the patch:** sha256 0bbd4adb8675c7a568e84556d0f9e3b520a8ffad2d8f5e9bf88b3df9fda578c2. The after-value is recorded when the re-evaluation finishes.

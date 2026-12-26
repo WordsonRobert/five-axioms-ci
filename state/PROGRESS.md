@@ -306,3 +306,13 @@ Files: results/explain/fc1-ceiling-s{0,1}.json, script analysis/fc1_ceiling.py.
   - The plan job spent its 120-minute limit in the generic `lake build` and never uploaded the `plan` artifact, so both wave-0 jobs failed at download.
   - **FC-CI-SPLIT-2 (CI tooling only, in AMENDMENTS):** the generic modules now run as planned `lean -o` waves. The waves are gated on the plan job succeeding, and the uploads fail when a file is missing.
   - Local imitation of the job chain (generic waves 0–2 and seed 0 wave 3, each a fresh tree that installs only earlier shard tarballs): every module exited 0.
+- **2026-12-26:** the author pushed the FC-CI-SPLIT-2 bundle (five-axioms-ci 3e2a109, from 6de0d61) and dispatched fc7-audit in mode diag. I am watching for the results branch.
+
+## 2026-12-26: FC-AMEND-FR steps 1–3 done (details in AMENDMENTS)
+- **Fix:** r is enclosed in dsl_tables.frames (2 lines).
+- **Widening:** only H_Fr/V_Fr change, and both radii grow. Float E: new ≥ old on 17,792 diagnostic pairs. Exact E: new ≥ old on 3,000 pairs (seeds 0–2). Coverage is unchanged.
+- **Self-check:** passes on all 5 seeds. H_Fr ≤ 0.003 of its radius; the worst table on any seed is 0.039.
+- **Built and hashed before any E:** T2 (6 files changed), T3 and T4 (new). Manifest is in AMENDMENTS and the ledger.
+- **T0/T1:** 8 pinned files are regenerated in scratch and await the author's re-pin.
+- **Not done:** seeds 3 and 4 not drawn; no seed 2–4 E computed.
+- **Diag run 51985781989:** failed on an elan download flake (`lake: command not found`). Fixed in FC-CI-SPLIT-3.

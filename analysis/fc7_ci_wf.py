@@ -15,11 +15,12 @@ SETUP = '''      - uses: actions/checkout@v4
         run: |
           { command -v /usr/bin/time && command -v zstd; } >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
           python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do curl -sSfL -o elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh && sh elan-init.sh -y --default-toolchain none && break; echo "elan install attempt $i failed"; sleep $((15 * i)); done
+          test -x "$HOME/.elan/bin/lake" || { echo "ELAN NOT INSTALLED (lake missing after 5 attempts)"; exit 1; }
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Mathlib cache
         working-directory: lean
-        run: lake exe cache get
+        run: ok=0; for i in 1 2 3; do lake exe cache get && { ok=1; break; }; echo "cache attempt $i failed"; sleep 30; done; test $ok = 1
 '''
 INSTALL = '''      - uses: actions/download-artifact@v4
         with:
@@ -271,7 +272,7 @@ out.append('''      - uses: actions/download-artifact@v4
           python3 -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
           A=${{ inputs.prep_run_id }}; A=${A:-${{ github.run_id }}}
           $PY analysis/fc7_ci.py summary ci_out ${{ inputs.mode }} ev ${{ github.run_id }} $A | tee ci_out/summary.txt || echo "SUMMARY FAILED" | tee -a ci_out/summary.txt
-      - name: Push results to ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}
+      - name: Push results to ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}-${{ github.run_attempt }}
         if: always()
         run: |
           echo "${{ inputs.prep_run_id }}" > ci_out/prep_run_id
@@ -285,7 +286,7 @@ out.append('''      - uses: actions/download-artifact@v4
           cp ci/SOURCE ci_out/ 2>/dev/null || true
           echo "${{ github.sha }}" > ci_out/source_sha; echo "${{ inputs.mode }}" > ci_out/mode; echo "${{ github.run_id }}" > ci_out/run_id
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          B="ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}"
+          B="ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}-${{ github.run_attempt }}"
           git checkout --orphan "$B"; git rm -rfq --cached .
           git add -f ci_out; git commit -qm "CI FC7 audit (${{ inputs.mode }}) results for ${{ github.sha }}"
           git push origin "$B"

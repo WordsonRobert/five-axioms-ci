@@ -249,7 +249,7 @@ theorem V_Fr_rows (n : ℕ) (hn : n < AT.length) :
     intro c hc
     interval_cases c
     exacts [V_Fr_0.ok0, V_Fr_0.ok1, V_Fr_0.ok2, V_Fr_0.ok3, V_Fr_1.ok4, V_Fr_1.ok5, V_Fr_1.ok6, V_Fr_1.ok7, V_Fr_2.ok8, V_Fr_2.ok9, V_Fr_2.ok10, V_Fr_2.ok11, V_Fr_3.ok12, V_Fr_3.ok13, V_Fr_3.ok14, V_Fr_3.ok15]) n hn
-/-- **V_Fr certified** (radius 2.426e-16 ≤ RADN/2^(SB+aC+aN)). -/
+/-- **V_Fr certified** (radius 3.382e-16 ≤ RADN/2^(SB+aC+aN)). -/
 theorem V_Fr_sound (x : Fin 8) (j : Fin 63) (k : Fin 8) :
     |tabR V_Fr_WB V_Fr_OFF 8 VP_Fr 74 (x.val * 63 + j.val) k.val -
         ∑ e : Fin 64, cent (W.θ0.toL2W.v1 x j) e * colR FR 179 k.val e| ≤

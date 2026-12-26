@@ -20,10 +20,12 @@ def to_tab(x: I) -> dict[str, Any]:
 
 def frames(tbv: Tables) -> dict[str, I]:
     """frame vectors (columns) for the projections, as interval matrices [64, r]."""
-    w = tbv.w; g2, b2 = w.ln[1]
+    w = tbv.w; g2, b2 = w.ln[1]; gf = w.ln[2][0]
     pq = centre(iv.pt(tbv.qV.T)); pq = I(pq.lo.T.copy(), pq.hi.T.copy())                    # P q_r
     Wo_pq = iv.bmm(iv.pt(w.Wo[1]), pq, "ab,bc->ac"); WvWo_pq = iv.bmm(iv.pt(w.Wv[1]), Wo_pq, "ab,bc->ac")
-    Wo_r = iv.matmul(iv.pt(w.Wo[1]), tbv.r); WvWo_r = iv.bmm(iv.pt(w.Wv[1]), Wo_r, "ab,bc->ac")
+    Ui = iv.pt(w.U); mu = Ui.sum(-1) * (1.0 / Ui.lo.shape[-1]); gU = iv.pt(gf[:, None]) * (Ui - I(mu.lo[:, None], mu.hi[:, None]))
+    rr = centre(I(gU.lo.T.copy(), gU.hi.T.copy())); rr = I(rr.lo.T.copy(), rr.hi.T.copy())   # r = P(gf * Uc) enclosed (FC-AMEND-FR)
+    Wo_r = iv.bmm(iv.pt(w.Wo[1]), rr, "ab,bc->ac"); WvWo_r = iv.bmm(iv.pt(w.Wv[1]), Wo_r, "ab,bc->ac")
     g = iv.pt(g2[:, None])
     return dict(al=iv.pt(tbv.al), be=iv.pt(tbv.be), pV=iv.pt(tbv.pV), Fq=g * WvWo_pq, Fr=g * WvWo_r, qy=pq,
                 _cq=iv.bmm(iv.pt(b2[None]), WvWo_pq, "ab,bc->ac")[0], _cr=iv.bmm(iv.pt(b2[None]), WvWo_r, "ab,bc->ac")[0])

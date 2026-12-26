@@ -111,7 +111,7 @@ theorem H_Fr_A_eq : H_Fr_A = 64 * 2 ^ 36 * 2 ^ 172 := by norm_num [H_Fr_A]
 theorem H_Fr_B_eq : H_Fr_B = 2 ^ 74 := by norm_num [H_Fr_B]
 theorem FR_len : FR.length = 8 := by decide
 theorem FR_col : ∀ k : Fin 8, (FR.getD k.val []).length = 64 := by decide
-/-- **H_Fr certified** (radius 1.137e-16 ≤ RADN/(A·B)). -/
+/-- **H_Fr certified** (radius 2.604e-16 ≤ RADN/(A·B)). -/
 theorem H_Fr_sound (x : Fin 8) (j : Fin 63) (k : Fin 8) :
     |tabR H_Fr_WB H_Fr_OFF 8 HP_Fr 74 (x.val * 63 + j.val) k.val -
         ∑ e : Fin 64, cent (W.θ1.toL2W.e0 x j) e * colR FR 172 k.val e| ≤
