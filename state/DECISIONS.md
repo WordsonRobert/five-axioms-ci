@@ -564,3 +564,20 @@ Quoted from the author's message:
   - One job per runner: doubles the wall time.
   - Running locally: about 150 CPU-h on 4 cores, roughly 40 h.
 - None of this touches E, dsl.py or any of the 345 pinned files. The readings are recorded in AMENDMENTS FC-LOOK1-PLAN.
+
+### FC look 1: verdict and confirmation blocker (2026-12-26)
+**DECISION look 1**
+- GO on design seeds 0 and 1:
+  - seed 0: coverage 0.9035, CP lower 0.8964;
+  - seed 1: coverage 0.9123, CP lower 0.9055.
+- 0 violations on both seeds. Fallback rates 0.87% and 0.68%.
+- Source: results/fc-look1-s01.json, commit 50bbd7e.
+- Attempt 1 was killed by the harness's 2-hour background limit. It was rerun on identical code and samples, and the rerun is logged in the ledger.
+
+**Seeds 2–4 confirmation**
+- Started per FC_PREREG §5. The seed-2 draw was ledgered.
+- Stopped before any E: FC/W2–W4.lean were never generated, because FC6 covered seeds 0 and 1 only.
+- What was not done: I did not generate them under the look rules, because they are new mirror inputs.
+- Pending: the author's decision.
+
+**DIAGNOSTICS:** none recorded for look 1.

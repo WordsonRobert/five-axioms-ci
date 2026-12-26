@@ -23,7 +23,7 @@ def wtx(path, text):                          # write only when the content chan
 RT = Path(__file__).resolve().parents[1]; OUT = RT / f"lean/FiveAxioms/FC/T{SEED}"; OUT.mkdir(exist_ok=True)
 tbv = ti.Tables(w, R, T, qM, Er, al, be, sA, pV, sV, qV, U1_, S1_, np.linalg.svd(M1v)[2][:16].T, s17, sV17, S1_[16], r, Vproj)
 tb = dt.build(tbv, sV, sA)
-FROZEN_MAXR = {0: 7.15811516802456e-14, 1: 6.607593356676238e-14}[SEED]       # results/explain/fc3-dsl-s{s}-r16.json
+FROZEN_MAXR = __import__("json").loads((RT / f"results/explain/fc3-dsl-s{SEED}-r16.json").read_text())["max_table_radius"]   # the seed's own FC3 file (FC-CONF-PREP)
 assert float(max(v["r"] for k, v in tb.items() if k != "s")) == FROZEN_MAXR, "tables differ from the frozen FC3 build"
 
 
@@ -72,7 +72,7 @@ for nm, key, S in (("QY", "qy", scl["QY"]), ("FQ", "Fq", scl["FQ"]), ("FR", "Fr"
     ex = np.array([[float(Fraction(v, 2 ** S)) for v in c] for c in (QY if nm == "QY" else FQ if nm == "FQ" else FR)]).T
     assert np.allclose(ex, F[key].mid(), rtol=1e-9, atol=1e-12), nm
 frame_of = dict(al=("AL", cols["AL"]), be=("BE", cols["BE"]), pV=("PV", cols["PV"]), qy=("QY", QY), Fq=("FQ", FQ), Fr=("FR", FR))
-D = f"A8.D{SEED}"; SX = 38 if SEED == 0 else 36
+D = f"A8.D{SEED}"; SX = int(__import__("re").search(r"\n  sx := (\d+)", (RT / ("lean/FiveAxioms/A8/Data.lean" if SEED == 0 else f"lean/FiveAxioms/A8/S{SEED}/Data.lean")).read_text()).group(1))   # the seed's A8 scale (FC-CONF-PREP)
 e0 = lambda x, j: [a + b for a, b in zip(ints(w.E[x], SX), ints(w.P[j], SX))]
 
 

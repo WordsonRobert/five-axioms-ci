@@ -423,3 +423,182 @@ supersedes nothing in A9; A9 step 2 (seeds 1–4 kernel builds) continues in par
   2. the author dispatches fc7-audit in mode look1 on five-axioms-ci;
   3. the agent reads the results branch.
   No pinned file changes until the verdict.
+
+### FC-LOOK1-PLAN approval and addition (author, recorded 2026-12-26T04:52:21Z)
+- **Author's message**, quoted: "FC-LOOK1-PLAN readings approved as written, with one addition (record it before the draw):
+  violations are not part of GO, but any unexplained violation (true error > E) is a blocking integrity failure. Stop, report it,
+  re-check near-boundary cases in exact arithmetic, and do not start seeds 2–4 or claim soundness until I've reviewed it."
+- **Ordering, stated plainly.** The agent drew the look-1 sample on the push confirmation alone, before this message arrived:
+  - ledger "istar" entry at 2026-12-26T04:50:04Z;
+  - seed-0 draw entry at 04:50:08Z, sample sha256 46ebdc3c…;
+  - the seed-1 draw had not yet happened.
+  So the addition is recorded after the seed-0 draw. It is recorded before any E result: at 2026-12-26T04:52:21Z seed 0 was still evaluating, and
+  no coverage, violation or fallback figure had been computed or printed. The rule does not depend on the sample.
+- **Rule in force from now on.** Any violation counts, whatever its size, unless it is explained. When there is one:
+  1. stop and report it to the author;
+  2. re-check the case in exact arithmetic: rational E against the true error computed with exact or interval arithmetic,
+     with float64 not trusted near the boundary;
+  3. do not start seeds 2–4 and do not claim soundness until the author has reviewed it.
+  GO is unchanged: the CP lower bound > 0.80 on seeds 0 and 1.
+- **Also from the author:** if the diag run fails, fixes are allowed only to proof/CI tooling, never to E, dsl.py, e_mirror.py,
+  any statement or any pinned file. Each fix is logged, tested on stream 8 only, and needs the author's OK before the look1
+  dispatch.
+
+## FC-LOOK1-CONF-INPUTS (2026-12-26): per-seed inputs for the seeds 2–4 confirmation
+**Author's approval (verbatim):** "Approved: generate W2.lean–W4.lean with the committed analysis/fc6_weights.py, unmodified. Conditions: Record the script's hash and each generated W file's SHA-256 in AMENDMENTS and the ledger before computing any seed 2–4 E. The exact-vs-checkpoint check must pass for every weight; if any fails, stop and report. Reuse seed 2's already-drawn sample (logged as a rerun); do not redraw it. Draw seeds 3 and 4 exactly as pre-registered. If any other per-seed input is missing, the same rule applies: regenerate it only with an already-committed, unmodified script from that seed's checkpoint, hash it before use, and log it. Anything that needs a code change: stop and ask."
+
+**Generation**
+- Code: unmodified analysis/fc6_weights.py at HEAD 38080ba (last changed in 158822b).
+- Script hashes:
+  - analysis/fc6_weights.py: sha256 52413efbee0b0cbe0b0539876fe2605aca0213ab00ee962e00f94f6861de1535;
+  - analysis/fc2_m2.py (exec'd by it): sha256 d140833aec5ace1fcd4a6b4e4605aa622c17e4b0184f2709a2dd510e79a7e179.
+- Generated files:
+  - lean/FiveAxioms/FC/W2.lean: sha256 811555660a2156765a9dbaa8dbb6dde18fd8f60636025c8acf3222ee0ab860e3;
+  - lean/FiveAxioms/FC/W3.lean: sha256 ffde150977a2875008d720c54f8e8316c898b905cc402dd654eec2b52ed83c64;
+  - lean/FiveAxioms/FC/W4.lean: sha256 52b89a4cdfe30341e7cc7cf99500d18e5a8756e167e22d21006dff96886187c9.
+
+**Checks**
+- Script check: passed for every seed ("existing Lean data equals the checkpoint export (seed s)"). Each emitted value is asserted to be an exact dyadic integer at its scale.
+- Independent check: `e_mirror.load_theta(s)` was parsed back and compared, as exact rationals, with the checkpoint floats. All fields matched for s = 2, 3, 4: Wv, Wo, Wv2, Wo2, Wq2, Wk2, g2, b2, E, Wq, Wk.
+
+**Remaining gap: stop and ask**
+- The mirror also needs each seed's certified table directory, lean/FiveAxioms/FC/T{s}/ (EDef, the frames and the table files). Only T0 and T1 exist.
+- The committed generator analysis/fc6_htab.py cannot run for s ≥ 2 without a code change, for two reasons:
+  - `FROZEN_MAXR = {0: …, 1: …}[SEED]` is a hard-coded per-seed constant taken from results/explain/fc3-dsl-s{s}-r16.json, which exists only for seeds 0 and 1;
+  - `SX = 38 if SEED == 0 else 36` hard-codes the layer-1 scale.
+- No seed 2–4 E has been computed.
+- **Detail found after recording:** the A8 layer-1 scale sx differs by seed. It is 38, 36, 35, 35 and 36 for seeds 0 to 4. So `SX = 38 if SEED == 0 else 36` would be wrong for seeds 2 and 3. Making fc6_htab.py read SX and FROZEN_MAXR from the seed's own data is a code change, so it is not done.
+- **Status:** pending the author's decision.
+
+## FC-CI-SPLIT (2026-12-26): split CI build for the FC7 audit and the confirmation certificates (CI tooling only)
+**Author's approval (verbatim):** "CI split: approved (CI-only, as pre-authorised). Write it into the workflow and CI scripts, log it in AMENDMENTS, and give me the bundle, push commands and dispatch steps for a new diag run. Also: Measure fc7's local cost now, and split it the same way if any job could come within ~2 h of the 350-min limit. Over-split rather than lose another 6 h. Fix packaging: assemble and the results branch must never copy committed logs. Start from empty directories. If any stage produced no evidence, fail loudly and say so in the summary. Dispatch order stays: diag passes → I OK → look1 with prep_run_id."
+
+**Why**
+- Diag run 51899173393 lost both fc6 jobs after 5 h 35 m and 5 h 44 m. Each built a seed's whole FC6 tree (368 modules), two compiles at a time, on one runner.
+- Its results branch carried the committed results/explain/fc6-certs.txt. The old Pack step copied it because the run produced none.
+
+**Runner speed (measured)**
+- FiveAxioms.L2B.K56.RS took 119 s on a GitHub runner (run 51814981067, kbuild_all.out) and 168 s in this container under load.
+- So the runners are not slower than local, and local costs can be used directly.
+
+**FC7 local cost**
+- Recorded (PROGRESS FC7): KW 58 s; L0–L7 14 s each; Q0–Q62 about 150 s each; AggQ and AggS0–3 about 160 s each; Agg 134 s; D column tables 22–43 s; D atom tables about 360 s (nRa per-a modules 53–125 s); contexts 38 CPU-min at I* = 30, and about 84 CPU-min at I* = 56 (doc 3: 2,529 s wall at 2 jobs).
+- Measured now on seed 1 (sequential, container shared with other jobs): DLit 487 s. Further entries are in the PROGRESS log.
+- Together that is about 13 CPU-h per seed for FC6 + FC7, so the single fc7 job per seed could also exceed the limit. It is split the same way.
+
+**What changed**
+- `analysis/fc7_ci.py`:
+  - `plan`: per seed, the module DAG of the FC6 tree plus aggregates, and the FC7 seed stages for diag/look1. It is cut into waves of dependency levels. Consecutive levels costing under 30 local CPU-min in total share one job. Larger levels are split into shards of about 20 local CPU-min, longest-first onto the least-loaded shard, with at most 48 shards. Per-module costs are the recorded family costs ×1.5.
+  - `generic`, `modules`.
+  - `summary`, which now reads only the run's downloaded evidence.
+- `analysis/fc7_ci.sh`:
+  - `wave`: compiles one shard level by level, 2 at a time; the D atom tables 1 at a time.
+  - `gen`: the untracked FC7 sources. It refuses if a tracked file under lean/, analysis/ or fiveax/ changes.
+  - `audit`: checks every planned module was compiled in this run, then runs the fc6_certs.sh and fc7_certs.sh audit blocks without recompiling. The output is stamped "run <id>".
+- `.github/workflows/fc7-audit.yml`: modes diag, look1 and conf (seeds 2–4, FC6 trees only). Jobs:
+  - plan;
+  - waves w0…w11, with matrices from the plan;
+  - final per seed (audit, seed tree for contexts);
+  - ctx: one context per job in look1, 128 jobs;
+  - assemble.
+
+**Packaging and evidence**
+- Every job first deletes the committed results/explain/fc6-certs*.txt, fc7-certs*.txt and fc7-ctx/.
+- assemble works only in fresh directories (ev/, ci_out/) filled from this run's artifacts. The audit artifacts come from the prep run when look1 reuses trees.
+- Each context output carries a `.run` stamp with the run id.
+- The summary checks the run stamps and lists every missing piece as "MISSING EVIDENCE: …". The run fails if any is missing.
+
+**Unchanged**
+- No pinned file, statement, E, dsl.py, e_mirror.py, or the Lean or Python generators (fc6_*, fc7_atoms/dtab/dlit/ctx).
+- The modules compiled and the audit names are the same as fc6_certs.sh, fc7_certs.sh and fc7_ctx.sh.
+
+**Test (stream 8 / DIAGNOSTICS only)**
+- Local: plan for diag; the audit stage on seed 1 (all 541 modules present; FC6 11/11 and FC7 5/5 standard axioms, 23 s); the summary on partial evidence (lists the missing audits and contexts, exit 1); a wave shard.
+- CI: a new diag run. The author's OK is needed before any look1 dispatch.
+
+## FC-CONF-PREP (2026-12-26): E tables for the confirmation seeds 2–4 (separate prep step, before any seed 2–4 E)
+**Author's approval (verbatim, two messages):**
+1. "Approved, as a separate prep step with its own AMENDMENTS entry (e.g. FC-CONF-PREP), finished before any seed 2–4 E is computed: 1. Change analysis/fc6_htab.py only to remove the seed hard-coding: read SX from the seed's A8 data, and check FROZEN_MAXR against that seed's own FC3 file. No other logic changes. 2. Regression test first: rerun the changed fc6_htab.py for seeds 0 and 1 and confirm T0/ and T1/ come out byte-identical to the committed ones. If it's cheap, also confirm fc3_dsl.py reproduces seed 0's committed FC3 file. If anything differs, stop and report. 3. Build FC3 and T2–T4 for seeds 2–4 with the committed scripts plus this change. Use checkpoints and the DIAGNOSTICS stream only, never decision data. Report each seed's FC3 cap check (ops/pair ≤ 254,016, table entries ≤ 258,048); if a seed exceeds a cap, stop and report. 4. Hash all generated files (FC3 results, T2–T4) into AMENDMENTS and the ledger before computing any seed 2–4 E. Then resume the confirmation with the existing seed-2 sample and the pre-registered draws for seeds 3 and 4. Kernel checks: unless FC_PREREG says otherwise (if it does, follow it and tell me), a seed counts as confirmed only once its tables are kernel-checked and its FC-T1 instance is proved with standard axioms only. Coverage doesn't need to wait for the checks. If any table or instance fails a kernel check, that seed is reported as not certified; no regeneration or code change without my OK."
+2. "Seeds 2–4: approved. The regression differences (import headers, FC3 run-time field) are acceptable, on two conditions: Record in AMENDMENTS a diff showing that, ignoring import lines and the run-time field, the regenerated T0/T1/FC3 outputs are byte-identical to the committed ones. T2–T4 must use the same import layout as the committed T0/T1, applied by the same procedure. Document which procedure. Then build FC3 and T2–T4, hash everything into AMENDMENTS and the ledger before any seed 2–4 E is computed, and resume the confirmation as already approved. Run the seed 2–4 table kernel checks with the same split workflow."
+
+**Kernel-check labels**
+- FC_PREREG §5 (Labels): "CI-checked" means GitHub runners with untrusted oleans. "Gold-checked" means a clean rebuild on one machine plus `lake comparator` with Lean and nanoda. "Kernel-checked" in the paper means gold-checked.
+- Following it, a seed 2–4 certificate from the split workflow (mode conf) is reported as CI-checked.
+- "Kernel-checked (gold)" needs the gold build, which is still open for seeds 0 and 1 too (CX3).
+
+**Code change (analysis/fc6_htab.py, 2 lines, no other logic)**
+```
+-FROZEN_MAXR = {0: 7.15811516802456e-14, 1: 6.607593356676238e-14}[SEED]       # results/explain/fc3-dsl-s{s}-r16.json
++FROZEN_MAXR = __import__("json").loads((RT / f"results/explain/fc3-dsl-s{SEED}-r16.json").read_text())["max_table_radius"]   # the seed's own FC3 file (FC-CONF-PREP)
+-D = f"A8.D{SEED}"; SX = 38 if SEED == 0 else 36
++D = f"A8.D{SEED}"; SX = int(__import__("re").search(r"\n  sx := (\d+)", (RT / ("lean/FiveAxioms/A8/Data.lean" if SEED == 0 else f"lean/FiveAxioms/A8/S{SEED}/Data.lean")).read_text()).group(1))   # the seed's A8 scale (FC-CONF-PREP)
+```
+- A8 sx by seed: 38, 36, 35, 35, 36. The FC3 values for seeds 0 and 1 equal the removed constants exactly.
+
+**Regression** (full evidence: results/explain/fc-conf-prep-regression.txt; scratch worktree of d841365, no pinned file touched)
+- **Changed vs original fc6_htab.py:** identical output for seeds 0 and 1 (`diff -r` of T0/, T1/ and fc6-htab-s{0,1}.json).
+- **A. All seven generators, run directly, seeds 0 and 1:**
+  - 138 files differ from the committed T0/T1, all H/V-family modules.
+  - 0 files differ in any line other than an `import` line.
+  - JSON metadata and the R, P, G and E tables, EDef and EInst are byte-identical.
+- **C. fc3_dsl.py 0 64 (FC_IV_LONG=1, FC_ER_RANK=16):** differs from the committed fc3-dsl-s0-r16.json only in `"seconds"` (83.88 vs 88.61). Ignoring that run-time field, the files are identical.
+
+**Import-layout procedure (applied to T2–T4)**
+- The committed T0/T1 H_* and V_* modules (with HTab, VTab, VFrames) were generated at e7097cb. That was before analysis/flat_imports.py existed (7c46241), so they carry the generator's own import list.
+- The current generators pass every header through `flat_imports.flatten_text`. DECISIONS "FC6 imports and lake logs" records this: "same environment"; "The table generators keep their current headers".
+- The new driver analysis/fc_noflat.py disables only that rewrite and runs the unmodified generator:
+  - `python fc_noflat.py fc6_htab.py SEED` and `python fc_noflat.py fc6_vtab.py SEED`;
+  - rtab, ptab, gram, etab and einst run directly, since their committed T0/T1 files carry the flattened headers.
+- **B. Check of this procedure on seeds 0 and 1:** all seven generators give 0 differing files. T0/ and T1/ are byte-identical to the committed ones.
+
+**Build (DIAGNOSTICS stream 8 and checkpoints only; no decision data)**
+- **FC3, all three seeds:** fc3_dsl.py SEED 64 and fc3_dl.py SEED 20000, with FC_IV_LONG=1 and FC_ER_RANK=16.
+
+  | Seed | Ops/pair (cap 254,016) | Table entries (cap 258,048) | Certified | Violations | DSL coverage on 3,584 pairs | Max radius |
+  |---|---|---|---|---|---|---|
+  | 2 | 168,104 | 173,880 | yes | 0 | 0.9320 | 6.60e-14 |
+  | 3 | 168,104 | 173,880 | yes | 0 | 0.8398 | 7.37e-14 |
+  | 4 | 168,104 | 173,880 | yes | 0 | 0.9294 | 7.29e-14 |
+
+  Every seed is within both caps.
+- **T2:** built by the layout procedure (htab and vtab through fc_noflat.py, then rtab, ptab, gram, etab, einst).
+  - File set equal to T1's FC6 set: 378 files, plus the module lists.
+  - Every import header is equal to T1's after renaming the seed.
+- **T3 and T4: not built.** analysis/fc6_htab.py stopped in its own exactness check, before writing any Lean:
+  - seed 3: `AssertionError ('Fr', 0, 0, 3)`;
+  - seed 4: `AssertionError ('Fr', 0, 0, 4)`.
+  - The empty T3/ and T4/ directories it had created were removed. Nothing was regenerated, and no code was changed.
+
+**Diagnosis (read-only scratch copies of the generator; nothing written)**
+
+H_Fr entries outside the table radius, |H·A − cent(e0)·FR·B| > RADN:
+
+| Seed | Over radius | Max ratio to radius |
+|---|---|---|
+| 0 | 0 of 4,032 | 0.396 |
+| 1 | 0 of 4,032 | 0.715 |
+| 2 | 0 of 4,032 | 0.906 |
+| 3 | 1 of 4,032 | 1.004 |
+| 4 | 11 of 4,032 | 1.875 |
+
+The other five H frames stay at most 0.04 of their radius on every seed.
+
+- **Cause:** fiveax/fc/dsl_tables.frames builds `Fr = g2 ⊙ Wv2 Wo2 r` with the readout direction `r` (tbv.r) entering as a float point, through `iv.matmul(iv.pt(Wo2), tbv.r)`, not as an enclosure of the exact `RQ = cent64(gf ⊙ U_t)` that Lean uses.
+- **Effect:** the exact FR frame lies outside the float Fr interval in 103, 92, 158, 137 and 220 of 512 entries for seeds 0–4, by up to 0.97, 1.06, 1.33, 1.07 and 1.84 interval widths. The H_Fr and V_Fr radii (and cr) of FC-DEF-E therefore do not account for r's rounding.
+- **Seeds 0 and 1 are not affected in soundness:** their H_Fr/V_Fr tables are kernel-checked entrywise against the exact FR (fc6-certs, standard axioms), and the residual slack covered the gap.
+- **Seeds 3 and 4:** the frozen procedure produces radii that cannot be certified.
+- **Status:** stopped and reported to the author. No seed 2–4 E has been computed. Any fix changes FC-DEF-E for every seed and is the author's decision.
+
+**Hashes (recorded before any seed 2–4 E)**
+- Manifest results/explain/fc-conf-prep-s2-files.sha256: sha256 c7b83264caf94cf5577b10fbb29342f72d0dddf1d5f150dd871ebc9352c28e24. It covers 388 files: the FC3 JSONs for seeds 2–4, fc6-{htab,vtab,rtab,etab}-s2.json, and all 378 files of FC/T2.
+- Code:
+
+  | File | sha256 |
+  |---|---|
+  | fc6_htab.py | 6dff75f0d4fd74c51fa00d9d5c8fa5e74cb4b7f226cfff834223149e23263763 |
+  | fc_noflat.py | 7db6ad6bbbfdfe747461c395a4284942cbf6944fcd3a0b10e81edfdb618ae7f4 |
+  | fc3_dsl.py | 301e45d9e1fa84b224cacba273e60484df832f42572518e1d40a5e68690b342f |
+  | fc3_dl.py | 69ab9b81f3d3d1e9b5cf92e34bd98aa8c1cce2f093f99a2ac755c34373df088a |
+
+  The other generators are unchanged at HEAD. fc_noflat.py's hash differs from the one in the regression evidence (1db307c1…) only by its docstring, which now states the run order.
+- The same hashes are in the ledger entry `"prep": "FC-CONF-PREP"`.

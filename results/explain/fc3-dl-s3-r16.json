@@ -1,0 +1,167 @@
+{
+ "seed": 3,
+ "ndocs": 20000,
+ "stream": 8,
+ "DL_E": {
+  "tables": {
+   "entries": 173880,
+   "bits": 18490956
+  },
+  "scalars": {
+   "entries": 79,
+   "bits": 7833
+  },
+  "per_table": {
+   "H_al": {
+    "entries": 8064,
+    "bits": 857748
+   },
+   "V_al": {
+    "entries": 8064,
+    "bits": 869974
+   },
+   "H_be": {
+    "entries": 8064,
+    "bits": 861470
+   },
+   "V_be": {
+    "entries": 8064,
+    "bits": 860114
+   },
+   "H_pV": {
+    "entries": 8064,
+    "bits": 859113
+   },
+   "V_pV": {
+    "entries": 8064,
+    "bits": 864089
+   },
+   "H_Fq": {
+    "entries": 8064,
+    "bits": 864601
+   },
+   "V_Fq": {
+    "entries": 8064,
+    "bits": 869930
+   },
+   "H_Fr": {
+    "entries": 4032,
+    "bits": 430747
+   },
+   "V_Fr": {
+    "entries": 4032,
+    "bits": 436051
+   },
+   "H_qy": {
+    "entries": 8064,
+    "bits": 856537
+   },
+   "V_qy": {
+    "entries": 8064,
+    "bits": 863349
+   },
+   "nRa": {
+    "entries": 64512,
+    "bits": 6769888
+   },
+   "sR": {
+    "entries": 4032,
+    "bits": 426946
+   },
+   "nPR": {
+    "entries": 4032,
+    "bits": 414628
+   },
+   "nEt2": {
+    "entries": 4032,
+    "bits": 464287
+   },
+   "psi1": {
+    "entries": 8064,
+    "bits": 869469
+   },
+   "nv1": {
+    "entries": 504,
+    "bits": 52015
+   }
+  },
+  "evaluator_src_bits": 62400,
+  "evaluator_src_bits_with_iv": 136880,
+  "total_bits": 18561189,
+  "total_bits_with_iv": 18635669
+ },
+ "DL_E_M3_tables": {
+  "entries": 169848,
+  "bits": 18026669
+ },
+ "table_cap": 258048,
+ "ops_pair_worst": 168104,
+ "ops_cap": 254016,
+ "DL_weights": {
+  "entries": 38272,
+  "bits": 1945634
+ },
+ "n_params": 38272,
+ "DL_mech": {
+  "M": {
+   "entries": 779328,
+   "bits": 82339858
+  },
+  "M2": {
+   "entries": 104192,
+   "bits": 9496869
+  },
+  "M3": {
+   "entries": 292160,
+   "bits": 29951557
+  },
+  "M2rule": {
+   "entries": 39296,
+   "bits": 2056183
+  },
+  "M2rule_projection_only": {
+   "entries": 1024,
+   "bits": 110549
+  }
+ },
+ "DL_forward_src_bits": 9928,
+ "stats": {
+  "M2_I30": {
+   "n_pairs": 600000,
+   "coverage_05": 0.91976,
+   "coverage_075": 0.9472066666666666,
+   "median_E": 0.06647411702043854,
+   "mean_E_finite": 0.5245980153375374,
+   "frac_inf": 0.0037433333333333207,
+   "mean_E_cap2": 0.1831683402090944
+  },
+  "M2_I56": {
+   "n_pairs": 1120000,
+   "coverage_05": 0.8430357142857143,
+   "coverage_075": 0.8828955357142857,
+   "median_E": 0.09776702523427043,
+   "mean_E_finite": 1.7679000238662872,
+   "frac_inf": 0.019168749999999957,
+   "mean_E_cap2": 0.3099741071835574
+  },
+  "M3_I30": {
+   "n_pairs": 600000,
+   "coverage_05": 0.9334366666666667,
+   "coverage_075": 0.9559933333333334,
+   "median_E": 0.04649518066924245,
+   "mean_E_finite": 0.421046048326522,
+   "frac_inf": 0.0032416666666666982,
+   "mean_E_cap2": 0.15324364597860152
+  },
+  "M3_I56": {
+   "n_pairs": 1120000,
+   "coverage_05": 0.8662383928571429,
+   "coverage_075": 0.8995160714285714,
+   "median_E": 0.06856697075425773,
+   "mean_E_finite": 1.7576222439916855,
+   "frac_inf": 0.017110714285714312,
+   "mean_E_cap2": 0.26514650667848866
+  }
+ },
+ "seconds": 547.2993783950806
+}

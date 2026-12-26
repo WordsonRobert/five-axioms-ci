@@ -1,0 +1,27 @@
+# FC-CONF-PREP regression evidence (2026-12-26T10:55:30Z); worktree of d841365 + changed analysis/fc6_htab.py
+# fc6_htab.py sha256 6dff75f0d4fd74c51fa00d9d5c8fa5e74cb4b7f226cfff834223149e23263763; fc_noflat.py sha256 1db307c199c6a6382560edb84909c4fe86b07bd425b02a8bcb61820fc4c99125
+
+## A. All seven generators run directly (as committed), seeds 0 and 1
+files differing from the committed T0/T1 and results: 138
+files differing in any line other than an import line: 0
+differing files by family:
+  HTab x2   H_Fq x10   H_Fq_D x2   H_Fr x10   H_Fr_D x2   H_al x10   H_al_D x2   H_be x10   H_be_D x2   H_pV x10   H_pV_D x2   H_qy x10   H_qy_D x2   VFrames x2   VTab x2   V_Fq x8   V_Fq_D x2   V_Fr x8   V_Fr_D x2   V_al x8   V_al_D x2   V_be x8   V_be_D x2   V_pV x8   V_pV_D x2   V_qy x8   V_qy_D x2 
+example (T0/H_al_0.lean):
+  --- a/lean/FiveAxioms/FC/T0/H_al_0.lean
+  +++ b/lean/FiveAxioms/FC/T0/H_al_0.lean
+  +import FiveAxioms.A8.Data
+  +import FiveAxioms.Defs
+  +import FiveAxioms.ExplainDefs
+  +import FiveAxioms.FC.T0.Frames
+  +import FiveAxioms.FC.TabChk
+  +import FiveAxioms.FC.W0
+  +import FiveAxioms.FCDefs
+  +import FiveAxioms.L2BDefs
+
+## B. Layout procedure: H/V generators through analysis/fc_noflat.py, the other five directly, seeds 0 and 1
+files differing from the committed T0/T1 and results: 0 (byte-identical)
+
+## C. analysis/fc3_dsl.py 0 64 (FC_IV_LONG=1 FC_ER_RANK=16) vs committed results/explain/fc3-dsl-s0-r16.json
+  - "seconds": 83.876535654068
+  + "seconds": 88.61354923248291
+  ignoring the run-time field "seconds": identical = True

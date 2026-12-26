@@ -1,46 +1,69 @@
-# FC7 kernel audit (FC_PREREG §5): for 64 contexts per design seed, Lean's E_s (FC/T<s>/EDef.lean) at every position 1 .. I* = 56
-# is kernel-evaluated and must equal the mirror value (fiveax/fc/e_mirror.py) exactly as a rational.
-#   mode diag:  DIAGNOSTICS dry run on stream-8 contexts (analysis/fc7_ci.py DIAG_DOCS); no DECISION data is touched
-#   mode look1: the FC7 audit contexts of DECISION look 1 (analysis/fc_look.py audit_docs: documents 0 .. 63 of the look-1 stream)
-# Every job first checks the 345 pinned files against ci/FROZEN.sha256. Stages: fc6 (FC6 tree per seed), fc7 (FC7 seed
-# stages per seed), ctx (2 seeds x 32 shards), assemble (summary, push to ci/fc7-<mode>-results-<run id>).
-# Runner oleans are untrusted (FC_PREREG §6): the result is labelled "CI-checked".
+# FC7 audit and FC confirmation certificates on GitHub runners (FC-CI-SPLIT, explain/AMENDMENTS.md).
+# mode diag:  FC6 + FC7 seed trees of seeds 0, 1, then the stream-8 DIAG contexts (DIAGNOSTICS dry run).
+# mode look1: the same, then the 64 audit contexts per seed of look 1 (one context per job); with prep_run_id the seed
+#             trees of that (passing diag) run are reused instead of rebuilt (same commit required).
+# mode conf:  FC6 trees (tables + fc5_s instance) of the confirmation seeds 2, 3, 4 and their axiom audit.
+# The seed trees are built in waves of dependency levels planned by analysis/fc7_ci.py plan; every job stays far below
+# the 350-minute limit. Only evidence produced in this run counts: every job starts from empty evidence directories and
+# the summary fails, listing what is missing, if any stage produced none.
 name: fc7-audit
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "diag (stream-8 dry run) or look1 (DECISION look 1 audit contexts)"
+        description: "diag | look1 | conf"
         required: true
         default: diag
         type: choice
-        options: [diag, look1]
+        options: [diag, look1, conf]
       prep_run_id:
-        description: "optional: run id of an earlier successful fc7-audit run on the same commit; its fc7-s* trees are reused"
+        description: "look1 only: run id of the passing diag run whose seed trees are reused (blank: build them here)"
         required: false
         default: ""
 permissions:
   contents: write
   actions: read
-concurrency:
-  group: fc7-audit
-  cancel-in-progress: false
 env:
-  NSH: 32
   PY: .venv/bin/python
+  PYTHONPATH: .:analysis
+  FC7: ${{ inputs.mode == 'conf' && '0' || '1' }}
 jobs:
-  fc6:
+  plan:
     if: inputs.prep_run_id == ''
     runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        seed: [0, 1]
+    timeout-minutes: 120
+    outputs:
+      w0: ${{ steps.plan.outputs.w0 }}
+      n0: ${{ steps.plan.outputs.n0 }}
+      w1: ${{ steps.plan.outputs.w1 }}
+      n1: ${{ steps.plan.outputs.n1 }}
+      w2: ${{ steps.plan.outputs.w2 }}
+      n2: ${{ steps.plan.outputs.n2 }}
+      w3: ${{ steps.plan.outputs.w3 }}
+      n3: ${{ steps.plan.outputs.n3 }}
+      w4: ${{ steps.plan.outputs.w4 }}
+      n4: ${{ steps.plan.outputs.n4 }}
+      w5: ${{ steps.plan.outputs.w5 }}
+      n5: ${{ steps.plan.outputs.n5 }}
+      w6: ${{ steps.plan.outputs.w6 }}
+      n6: ${{ steps.plan.outputs.n6 }}
+      w7: ${{ steps.plan.outputs.w7 }}
+      n7: ${{ steps.plan.outputs.n7 }}
+      w8: ${{ steps.plan.outputs.w8 }}
+      n8: ${{ steps.plan.outputs.n8 }}
+      w9: ${{ steps.plan.outputs.w9 }}
+      n9: ${{ steps.plan.outputs.n9 }}
+      w10: ${{ steps.plan.outputs.w10 }}
+      n10: ${{ steps.plan.outputs.n10 }}
+      w11: ${{ steps.plan.outputs.w11 }}
+      n11: ${{ steps.plan.outputs.n11 }}
+      seeds: ${{ steps.plan.outputs.seeds }}
     steps:
       - uses: actions/checkout@v4
       - name: Pinned files unchanged
         run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
       - name: Disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
       - uses: actions/setup-python@v5
@@ -55,39 +78,43 @@ jobs:
       - name: Mathlib cache
         working-directory: lean
         run: lake exe cache get
-      - name: FC6 tree of seed ${{ matrix.seed }}
-        run: bash analysis/fc7_ci.sh fc6 ${{ matrix.seed }}
-      - name: Pack
-        if: always()
+      - name: Generate the untracked seed sources (refuses if a tracked file changes)
+        run: for s in $($PY -c "import sys; sys.path.insert(0, 'analysis'); import fc7_ci; print(*fc7_ci.MODE_SEEDS['${{ inputs.mode }}'])"); do bash analysis/fc7_ci.sh gen $s $FC7; done
+      - name: Plan the waves
+        id: plan
         run: |
-          mkdir -p out; cp kbuild.out out/kbuild-fc6-s${{ matrix.seed }}.out 2>/dev/null || true
-          cp results/explain/fc6-certs.txt out/fc6-certs-s${{ matrix.seed }}.txt 2>/dev/null || true
-          tar --zstd -cf out/build.tar.zst -C lean/.lake build
+          $PY analysis/fc7_ci.py plan plan ${{ inputs.mode }} | tee -a "$GITHUB_OUTPUT"
+          git ls-files --others lean/FiveAxioms/FC | grep '\.lean$' | tar -cf plan/src.tar -T -
+          echo "$(tar -tf plan/src.tar | wc -l) generated sources"
+      - name: Generic modules (lake build)
+        working-directory: lean
+        run: $PY ../analysis/fc7_ci.py generic ${{ inputs.mode }} | xargs lake build 2>&1 | tail -3
+      - name: Pack
+        run: mkdir -p gen && tar --zstd -cf gen/gen.tar.zst -C lean/.lake build
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: fc6-s${{ matrix.seed }}
-          path: out
+          name: plan
+          path: plan
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: log-fc6-s${{ matrix.seed }}
-          path: out/*.txt
-          retention-days: 30
-  fc7:
-    needs: fc6
-    if: inputs.prep_run_id == ''
+          name: gen
+          path: gen
+          retention-days: 7
+  w0:
+    needs: [plan]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n0 != '0' && needs.plan.outputs.n0 != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 240
     strategy:
       fail-fast: false
-      matrix:
-        seed: [0, 1]
+      matrix: ${{ fromJSON(needs.plan.outputs.w0) }}
     steps:
       - uses: actions/checkout@v4
       - name: Pinned files unchanged
         run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
       - name: Disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
       - uses: actions/setup-python@v5
@@ -104,89 +131,951 @@ jobs:
         run: lake exe cache get
       - uses: actions/download-artifact@v4
         with:
-          name: fc6-s${{ matrix.seed }}
-          path: in
-      - name: Install the FC6 tree
-        run: tar --zstd -xf in/build.tar.zst -C lean/.lake && rm in/build.tar.zst
-      - name: FC7 seed stages of seed ${{ matrix.seed }}
-        run: bash analysis/fc7_ci.sh fc7 ${{ matrix.seed }}
-      - name: Pack
-        if: always()
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
         run: |
-          mkdir -p out; cp results/explain/fc7-certs-s${{ matrix.seed }}.txt out/ 2>/dev/null || true
-          echo "${{ github.sha }}" > out/prep_sha.txt
-          tar --zstd -cf out/build.tar.zst -C lean/.lake build
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - name: Compile wave 0, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w0-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w0-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w0-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w0-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w0-k${{ matrix.shard }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w0-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w1:
+    needs: [plan, w0]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n1 != '0' && needs.plan.outputs.n1 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w1) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 1, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w1-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w1-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w1-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w1-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w1-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w1-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w2:
+    needs: [plan, w1]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n2 != '0' && needs.plan.outputs.n2 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w2) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 2, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w2-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w2-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w2-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w2-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w2-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w2-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w3:
+    needs: [plan, w2]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n3 != '0' && needs.plan.outputs.n3 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w3) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 3, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w3-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w3-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w3-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w3-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w3-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w3-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w4:
+    needs: [plan, w3]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n4 != '0' && needs.plan.outputs.n4 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w4) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 4, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w4-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w4-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w4-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w4-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w4-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w4-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w5:
+    needs: [plan, w4]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n5 != '0' && needs.plan.outputs.n5 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w5) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 5, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w5-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w5-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w5-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w5-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w5-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w5-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w6:
+    needs: [plan, w5]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n6 != '0' && needs.plan.outputs.n6 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w6) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 6, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w6-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w6-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w6-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w6-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w6-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w6-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w7:
+    needs: [plan, w6]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n7 != '0' && needs.plan.outputs.n7 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w7) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 7, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w7-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w7-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w7-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w7-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w7-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w7-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w8:
+    needs: [plan, w7]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n8 != '0' && needs.plan.outputs.n8 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w8) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 8, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w8-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w8-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w8-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w8-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w8-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w8-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w9:
+    needs: [plan, w8]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n9 != '0' && needs.plan.outputs.n9 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w9) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 9, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w9-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w9-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w9-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w9-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w9-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w9-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w10:
+    needs: [plan, w9]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n10 != '0' && needs.plan.outputs.n10 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w10) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 10, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w10-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w10-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w10-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w10-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w10-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w10-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  w11:
+    needs: [plan, w10]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' && needs.plan.outputs.n11 != '0' && needs.plan.outputs.n11 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.w11) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Compile wave 11, seed ${{ matrix.seed }}, shard ${{ matrix.shard }}
+        run: |
+          touch stamp; sleep 1
+          cat plan/s${{ matrix.seed }}-w11-k${{ matrix.shard }}.txt | tr ' ' '\n' | grep -c . | xargs echo modules:
+          bash analysis/fc7_ci.sh wave plan/s${{ matrix.seed }}-w11-k${{ matrix.shard }}.txt
+      - name: Pack this shard's new files only
+        run: |
+          mkdir -p out; (cd lean/.lake && find build -type f -newer ../../stamp) > new.txt; wc -l < new.txt
+          tar --zstd -cf out/ob.tar.zst -C lean/.lake -T new.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ob-s${{ matrix.seed }}-w11-k${{ matrix.shard }}
+          path: out/ob.tar.zst
+          retention-days: 7
+      - name: Build log
+        if: always()
+        run: mkdir -p kb && cp kbuild.out kb/kbuild-s${{ matrix.seed }}-w11-k${{ matrix.shard }}.txt 2>/dev/null || echo "no modules compiled" > kb/kbuild-s${{ matrix.seed }}-w11-k${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kb-s${{ matrix.seed }}-w11-k${{ matrix.shard }}
+          path: kb
+          retention-days: 30
+  final:
+    needs: [plan, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11]
+    if: ${{ !cancelled() && !failure() && inputs.prep_run_id == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.plan.outputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned files unchanged
+        run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen
+          path: gen
+      - name: Install the generic tree and the generated sources
+        run: |
+          tar --zstd -xf gen/gen.tar.zst -C lean/.lake && rm -rf gen
+          tar -xf plan/src.tar
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ob-s${{ matrix.seed }}-*
+          path: obs
+      - name: Install the earlier waves of this seed
+        run: |
+          n=0; for f in obs/*/ob.tar.zst; do [ -f "$f" ] || continue; tar --zstd -xf "$f" -C lean/.lake; n=$((n+1)); done
+          rm -rf obs; echo "$n earlier shard trees installed"
+      - name: Every planned module compiled in this run; axiom audits (stamped with this run id)
+        run: bash analysis/fc7_ci.sh audit ${{ matrix.seed }} ${{ github.run_id }} $FC7
+      - name: Pack the seed tree for the context jobs
+        if: env.FC7 == '1'
+        run: |
+          mkdir -p out; tar --zstd -cf out/build.tar.zst -C lean/.lake build; cp plan/src.tar out/
+          echo "${{ github.sha }}" > out/prep_sha.txt
+      - uses: actions/upload-artifact@v4
+        if: env.FC7 == '1'
         with:
           name: fc7-s${{ matrix.seed }}
           path: out
           retention-days: 7
+      - name: Audit files
+        if: always()
+        run: mkdir -p aud && cp results/explain/fc6-certs-s${{ matrix.seed }}.txt results/explain/fc7-certs-s${{ matrix.seed }}.txt aud/ 2>/dev/null; ls aud
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: log-fc7-s${{ matrix.seed }}
-          path: out/*.txt
+          name: audit-s${{ matrix.seed }}
+          path: aud
           retention-days: 30
   ctx:
-    needs: fc7
-    if: always() && (needs.fc7.result == 'success' || (needs.fc7.result == 'skipped' && inputs.prep_run_id != ''))
+    needs: final
+    if: always() && inputs.mode != 'conf' && (needs.final.result == 'success' || (needs.final.result == 'skipped' && inputs.prep_run_id != ''))
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
         seed: [0, 1]
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+        shard: ${{ fromJSON(inputs.mode == 'look1' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]' || '[0,1]') }}
+    env:
+      NSH: ${{ inputs.mode == 'look1' && '64' || '2' }}
     steps:
       - uses: actions/checkout@v4
       - name: Pinned files unchanged
         run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
-      - name: Contexts of this shard
-        id: list
-        run: |
-          python3 -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
-          n=$(PYTHONPATH=.:analysis .venv/bin/python analysis/fc7_ci.py contexts ${{ inputs.mode }} ${{ matrix.seed }} ${{ matrix.shard }} $NSH | grep -c . || true)
-          echo "n=$n" >> "$GITHUB_OUTPUT"; echo "$n contexts"
+      - name: Fresh evidence directories (nothing committed may count as this run's evidence)
+        run: rm -f results/explain/fc6-certs*.txt results/explain/fc7-certs*.txt; rm -rf results/explain/fc7-ctx
       - name: Disk space
-        if: steps.list.outputs.n != '0'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
-      - name: Lean
-        if: steps.list.outputs.n != '0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools
         run: |
+          command -v /usr/bin/time >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y time zstd; }
+          python -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Mathlib cache
-        if: steps.list.outputs.n != '0'
         working-directory: lean
         run: lake exe cache get
       - uses: actions/download-artifact@v4
-        if: steps.list.outputs.n != '0' && inputs.prep_run_id == ''
+        if: inputs.prep_run_id == ''
         with:
           name: fc7-s${{ matrix.seed }}
           path: in
       - uses: actions/download-artifact@v4
-        if: steps.list.outputs.n != '0' && inputs.prep_run_id != ''
+        if: inputs.prep_run_id != ''
         with:
           name: fc7-s${{ matrix.seed }}
           path: in
           run-id: ${{ inputs.prep_run_id }}
           github-token: ${{ github.token }}
       - name: Install the seed tree (a reused tree must come from the same commit)
-        if: steps.list.outputs.n != '0'
         run: |
           test "$(cat in/prep_sha.txt)" = "${{ github.sha }}" || { echo "prep tree from commit $(cat in/prep_sha.txt), not ${{ github.sha }}"; exit 1; }
-          tar --zstd -xf in/build.tar.zst -C lean/.lake && rm in/build.tar.zst
-      - name: Contexts (generate with I* = 56, kernel-check, audit axioms)
-        if: steps.list.outputs.n != '0'
+          tar --zstd -xf in/build.tar.zst -C lean/.lake && tar -xf in/src.tar && rm -rf in
+      - name: Contexts (generate with I* = 56, kernel-check, audit axioms; one context per job in look1)
         run: |
-          rm -rf results/explain/fc7-ctx; mkdir -p results/explain/fc7-ctx
+          mkdir -p results/explain/fc7-ctx
           bash analysis/fc7_ci.sh ctx ${{ matrix.seed }} ${{ inputs.mode }} ${{ matrix.shard }} $NSH
-      - name: Pack
+      - name: Pack (only files this job produced, each stamped with this run id)
         if: always()
         run: |
-          mkdir -p out/fc7-ctx; cp results/explain/fc7-ctx/* out/fc7-ctx/ 2>/dev/null || true
+          mkdir -p out/fc7-ctx
+          for f in results/explain/fc7-ctx/*.json; do [ -f "$f" ] || continue; b=$(basename "$f" .json); echo "${{ github.run_id }}" > "out/fc7-ctx/$b.run"; done
+          cp results/explain/fc7-ctx/* out/fc7-ctx/ 2>/dev/null || true
           cp ctx-times.txt out/ctx-times-s${{ matrix.seed }}-${{ matrix.shard }}.txt 2>/dev/null || true
+          cp kbuild.out out/kbuild-ctx-s${{ matrix.seed }}-${{ matrix.shard }}.txt 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -194,7 +1083,7 @@ jobs:
           path: out
           retention-days: 30
   assemble:
-    needs: ctx
+    needs: [plan, final, ctx]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -202,37 +1091,59 @@ jobs:
       - uses: actions/checkout@v4
       - name: Pinned files unchanged
         run: sha256sum -c --quiet ci/FROZEN.sha256 && echo "OK $(wc -l < ci/FROZEN.sha256) pinned files"
+      - name: Empty evidence directories
+        run: rm -rf ev ci_out && mkdir -p ev/ctx ev/audit ev/kb ci_out
       - uses: actions/download-artifact@v4
+        if: inputs.mode != 'conf'
+        continue-on-error: true
         with:
           pattern: ctx-*
-          path: ctxs
+          path: ev/ctx
           merge-multiple: true
       - uses: actions/download-artifact@v4
+        if: inputs.prep_run_id == ''
+        continue-on-error: true
         with:
-          pattern: log-*
-          path: stages
-      - name: "Summary (every context has E1 .. E56, statement value = mirror value, standard axioms)"
+          pattern: audit-*
+          path: ev/audit
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: inputs.prep_run_id != ''
+        continue-on-error: true
+        with:
+          pattern: audit-*
+          path: ev/audit
+          merge-multiple: true
+          run-id: ${{ inputs.prep_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: inputs.prep_run_id == ''
+        continue-on-error: true
+        with:
+          pattern: kb-*
+          path: ev/kb
+          merge-multiple: true
+      - name: Summary (this run's evidence only; missing evidence fails loudly)
         run: |
           python3 -m venv .venv && .venv/bin/pip -q install numpy==2.5.5 pyyaml==6.0.5
-          # only this run's context outputs count: drop any committed local ones first
-          rm -rf results/explain/fc7-ctx; mkdir -p results/explain/fc7-ctx ci_out
-          cp ctxs/fc7-ctx/* results/explain/fc7-ctx/ 2>/dev/null || true
-          PYTHONPATH=.:analysis .venv/bin/python analysis/fc7_ci.py summary ci_out ${{ inputs.mode }} | tee ci_out/summary.txt || echo "SUMMARY FAILED" | tee -a ci_out/summary.txt
-      - name: Push results to ci/fc7-${{ inputs.mode }}-results
+          A=${{ inputs.prep_run_id }}; A=${A:-${{ github.run_id }}}
+          $PY analysis/fc7_ci.py summary ci_out ${{ inputs.mode }} ev ${{ github.run_id }} $A | tee ci_out/summary.txt || echo "SUMMARY FAILED" | tee -a ci_out/summary.txt
+      - name: Push results to ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}
         if: always()
         run: |
-          echo "${{ inputs.prep_run_id }}" > ci_out/prep_run_id 2>/dev/null || true
-          mkdir -p ci_out/fc7-ctx ci_out/stages
-          cp ctxs/fc7-ctx/* ci_out/fc7-ctx/ 2>/dev/null || true
-          cp ctxs/ctx-times-*.txt ci_out/ 2>/dev/null || true
-          find stages -name "*.txt" -exec cp {} ci_out/stages/ \; 2>/dev/null || true
+          echo "${{ inputs.prep_run_id }}" > ci_out/prep_run_id
+          mkdir -p ci_out/fc7-ctx ci_out/audit
+          cp ev/ctx/fc7-ctx/* ci_out/fc7-ctx/ 2>/dev/null || true
+          cp ev/ctx/ctx-times-*.txt ci_out/ 2>/dev/null || true
+          cp ev/audit/* ci_out/audit/ 2>/dev/null || true
+          cat ev/kb/*.txt ev/ctx/kbuild-ctx-*.txt > ci_out/kbuild_all.txt 2>/dev/null || true
           sha256sum analysis/fc7_ci.py analysis/fc7_ci.sh analysis/fc7_ctx.py analysis/fc7_ctx.sh analysis/fc_look.py \
-            lean/FiveAxioms/FC/KFwdN.lean > ci_out/code.sha256
+            lean/FiveAxioms/FC/KFwdN.lean .github/workflows/fc7-audit.yml > ci_out/code.sha256
           cp ci/SOURCE ci_out/ 2>/dev/null || true
-          echo "${{ github.sha }}" > ci_out/source_sha; echo "${{ inputs.mode }}" > ci_out/mode
+          echo "${{ github.sha }}" > ci_out/source_sha; echo "${{ inputs.mode }}" > ci_out/mode; echo "${{ github.run_id }}" > ci_out/run_id
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           B="ci/fc7-${{ inputs.mode }}-results-${{ github.run_id }}"
           git checkout --orphan "$B"; git rm -rfq --cached .
           git add -f ci_out; git commit -qm "CI FC7 audit (${{ inputs.mode }}) results for ${{ github.sha }}"
           git push origin "$B"
-          grep -q "ALL_OK True" ci_out/summary.txt
+          grep -q "^ALL_OK True" ci_out/summary.txt || { echo "ALL_OK is not True: see ci_out/summary.txt (MISSING EVIDENCE lines)"; exit 1; }

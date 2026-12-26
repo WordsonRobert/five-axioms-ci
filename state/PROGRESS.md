@@ -225,3 +225,79 @@ Files: results/explain/fc1-ceiling-s{0,1}.json, script analysis/fc1_ceiling.py.
   - doc 18 at imax 30: the fallback at position 24 is proved `= Bfb`, standard axioms;
   - the summary parser reads both correctly.
 - The pre-draw readings are in AMENDMENTS FC-LOOK1-PLAN. The 345 pinned files are unchanged since d5d67bf.
+
+## 2026-12-26: DECISION look 1 (seeds 0, 1): infrastructure failure and identical rerun
+- **Attempt 1:** started 04:50:04Z (ledger istar and draw entries). It was killed at about 06:43Z by the agent session's 2-hour
+  limit on background processes. This was the harness, not the code.
+  - At the time, seed 0 was complete: the log printed coverage 0.9035, CP lower 0.8964, 0 violations, fallback 0.0087. No
+    result file was written, because it is written at the end.
+  - Seed 1 had been drawn (sample sha256 b4a6e1c5…, ledger entry before any E) and evaluated to 4000 of 10000 pairs.
+  - The log is kept at scratchpad/look1-attempt1-killed.log and will be copied to results/ with the verdict.
+- **Attempt 2:** identical code on identical samples (ledger "rerun" entries, sample hashes checked), run detached from the
+  session (setsid nohup). Started about 06:53Z.
+- fc7-audit diag run: id 51899173393 (five-axioms-ci, commit fec0550), dispatched by the author 2026-12-26 about 04:51Z.
+
+## 2026-12-26: DECISION look 1, seeds 0 and 1: verdict GO
+- **Run:** the identical-code rerun (commit 50bbd7e, samples identical to the ledger draws) finished at 09:37Z and wrote results/fc-look1-s01.json.
+- **Logs:**
+  - results/fc-look1-s01-run1-killed.log (attempt 1, killed by the harness);
+  - results/fc-look1-s01-run2.log.
+- **Per seed (I* = 56, α1 = 0.01, n = 10,000, threshold 1/2):**
+
+  | Seed | Coverage | CP lower | Violations | Fallback | min(E − err) |
+  |---|---|---|---|---|---|
+  | 0 | 0.9035 (9035/10000) | 0.8964 | 0 (0 at tol 1e-9) | 0.0087 (87) | 5.2e-4 |
+  | 1 | 0.9123 (9123/10000) | 0.9055 | 0 (0 at tol 1e-9) | 0.0068 (68) | 9.3e-4 |
+
+- **GO** (CP lower > 0.80 on both design seeds). No violation, so the author's integrity rule is not triggered.
+
+## 2026-12-26: seeds 2–4 confirmation: blocked before any E (missing input, not a code fault)
+- **Started:** `fc_look.py --look 1 --seeds 2 3 4 --jobs 4` at 09:37:56Z, from commit 50bbd7e.
+- **Seed 2 draw:** appended to the ledger before any E, with sample sha256 57c1e7aa9a3d8f4a9a4063b0263174280ae57790bfd71a31da4f73c3dcaa8299.
+- **Failure:** `e_mirror.load_theta(2)` then raised FileNotFoundError, because lean/FiveAxioms/FC/W2.lean does not exist. FC6 exported exact weights W_s only for the design seeds 0 and 1 (commit 158822b). W3 and W4 are missing too.
+- **What this did not reach:** no E was computed for any confirmation seed. The seed 3 and 4 samples were not drawn.
+- **Required input:** W2–W4, which would come from the committed analysis/fc6_weights.py SEED, using the A8 S2–S4 data, which exist.
+- **What it touches:**
+  - **Unchanged:** no pinned file, E, dsl.py or e_mirror.py.
+  - **Added:** new mirror inputs.
+- **Status:** stopped and reported to the author. Their approval and an AMENDMENTS entry are needed before generating W2–W4 and resuming. Seed 2 will reuse its drawn sample, logged as a rerun.
+
+## 2026-12-26: FC-CONF-PREP step 2 (regression): stopped on a header-only difference
+- **Change under test:** analysis/fc6_htab.py, 2 lines (SX read from the seed's A8 data; FROZEN_MAXR read from the seed's FC3 file). Uncommitted.
+- **Where it ran:** a scratch git worktree of HEAD d841365 with the changed script. No pinned file in the main tree was touched.
+- **htab, seeds 0 and 1:**
+  - The changed script and the original HEAD script produce identical output (`diff -r` of T0/ and T1/, and of fc6-htab-s{0,1}.json). So the change is a no-op for the design seeds.
+  - Both differ from the committed T0/T1 H files: 74 files, all in `import` lines only. Every non-import line is identical.
+  - Cause: the H and V files were committed at e7097cb, before analysis/flat_imports.py was introduced at 7c46241. Since then the generators emit flattened import headers ("same environment"; DECISIONS "FC6 imports and lake logs": "The table generators keep their current headers"). The committed H and V files were never regenerated.
+- **All generators, seed 0** (htab, vtab, rtab, ptab, gram, etab, einst; about 2 min in total, peak 0.7 GB):
+  - 69 changed files, all H/V tables plus VTab and VFrames, all differing in import lines only;
+  - R, P, G and E tables, EDef and EInst: byte-identical;
+  - JSON metadata: identical.
+- **fc3_dsl.py seed 0 (FC_ER_RANK=16, 64 contexts):** identical to the committed fc3-dsl-s0-r16.json except the wall-clock field `seconds` (86.25 vs 83.88).
+- **Status:** stopped, per the author's rule "if anything differs, stop and report". Reported.
+
+## 2026-12-26: fc7-audit diag run 51899173393: FAILED (infrastructure / CI), read-only record
+- **Failed jobs:** fc6 (0) after 5 h 44 m and fc6 (1) after 5 h 35 m. Then assemble failed (13 s). fc7 and ctx were skipped. The author forwarded GitHub's e-mail; each failed job carries 2 annotations, not yet seen.
+- **Results branch:** ci/fc7-diag-results-51899173393 at c16629a (source fec0550). fc7-audit-summary.json reports ALL_OK false, with no context outputs.
+  - Its stages/fc6-certs-s{0,1}.txt are the committed results/explain/fc6-certs.txt (dated 2026-12-25), copied by the Pack step because the run produced none. They are not evidence from this run.
+- **Likely cause, to be confirmed from the annotations:** the 350-minute job limit, or a resource kill.
+  - The fc6 stage compiles the seed's whole FC6 tree: 368 modules in 8 levels. Level 6 alone has 202 modules (126 E tables).
+  - It compiles at most 2 at a time, on one runner.
+  - Locally this costs about 5 CPU-h per seed.
+- **Status:** no fix applied. A CI-only split was proposed to the author; it needs the author's OK before any look1 dispatch.
+
+## 2026-12-26: FC-CONF-PREP and FC-CI-SPLIT (details in AMENDMENTS)
+**FC-CONF-PREP**
+- fc6_htab.py is de-seeded (2 lines). New driver fc_noflat.py applies the committed import layout.
+- Regression on seeds 0 and 1: byte-identical with the layout procedure. Run directly, differences are in import lines only.
+- FC3 for seeds 2–4: all within caps.
+- T2 built: 378 files, headers equal to T1.
+- **T3 and T4 not buildable:** the fc6_htab exactness check fails on H_Fr (seed 3: 1 entry, ratio 1.004; seed 4: 11 entries, ratio 1.875).
+  - Cause: in dsl_tables.frames the readout direction r is not enclosed.
+  - Stopped and reported. No seed 2–4 E has been computed.
+- Hashes are recorded in AMENDMENTS and the ledger.
+
+**FC-CI-SPLIT**
+- Plan/wave workflow, evidence-only summary, audit and wave stages.
+- Tested locally: plan, audit (seed 1: 541 modules, standard axioms), summary on partial evidence, one wave shard.
+- FC7 local costs measured on seed 1 under load: DLit 487 s, KW 73 s, L3 18 s, Q30 145 s, Q61 138 s, AggQ 8 s, AggS0 178 s, Agg 162 s, V30 81 s, VAgg 3 s, D_hal 44 s, D_nPR 321 s.
