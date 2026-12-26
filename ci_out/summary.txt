@@ -1,0 +1,10 @@
+{"0": {"fc6_audit": "MISSING fc6-certs-s0.txt (no evidence from this run)", "fc7_audit": "MISSING fc7-certs-s0.txt (no evidence from this run)", "contexts": 2, "contexts_ok": 0, "ok": false}, "1": {"fc6_audit": "MISSING fc6-certs-s1.txt (no evidence from this run)", "fc7_audit": "MISSING fc7-certs-s1.txt (no evidence from this run)", "contexts": 2, "contexts_ok": 0, "ok": false}}
+MISSING EVIDENCE: seed 0: MISSING fc6-certs-s0.txt (no evidence from this run)
+MISSING EVIDENCE: seed 0: MISSING fc7-certs-s0.txt (no evidence from this run)
+MISSING EVIDENCE: seed 0 context s8d3: no evidence from this run (json False, lean False, run stamp False)
+MISSING EVIDENCE: seed 0 context s8d18: no evidence from this run (json False, lean False, run stamp False)
+MISSING EVIDENCE: seed 1: MISSING fc6-certs-s1.txt (no evidence from this run)
+MISSING EVIDENCE: seed 1: MISSING fc7-certs-s1.txt (no evidence from this run)
+MISSING EVIDENCE: seed 1 context s8d3: no evidence from this run (json False, lean False, run stamp False)
+MISSING EVIDENCE: seed 1 context s8d18: no evidence from this run (json False, lean False, run stamp False)
+ALL_OK False

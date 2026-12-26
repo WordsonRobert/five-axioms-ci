@@ -1,0 +1,65 @@
+{
+ "mode": "diag",
+ "istar": 56,
+ "run_id": "51941684243",
+ "audit_run_id": "51941684243",
+ "seeds": {
+  "0": {
+   "fc6_audit": "MISSING fc6-certs-s0.txt (no evidence from this run)",
+   "fc7_audit": "MISSING fc7-certs-s0.txt (no evidence from this run)",
+   "contexts": 2,
+   "contexts_ok": 0,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": false,
+     "lean": false,
+     "this_run": false,
+     "ok": false
+    },
+    {
+     "tag": "s8d18",
+     "json": false,
+     "lean": false,
+     "this_run": false,
+     "ok": false
+    }
+   ],
+   "ok": false
+  },
+  "1": {
+   "fc6_audit": "MISSING fc6-certs-s1.txt (no evidence from this run)",
+   "fc7_audit": "MISSING fc7-certs-s1.txt (no evidence from this run)",
+   "contexts": 2,
+   "contexts_ok": 0,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": false,
+     "lean": false,
+     "this_run": false,
+     "ok": false
+    },
+    {
+     "tag": "s8d18",
+     "json": false,
+     "lean": false,
+     "this_run": false,
+     "ok": false
+    }
+   ],
+   "ok": false
+  }
+ },
+ "missing": [
+  "seed 0: MISSING fc6-certs-s0.txt (no evidence from this run)",
+  "seed 0: MISSING fc7-certs-s0.txt (no evidence from this run)",
+  "seed 0 context s8d3: no evidence from this run (json False, lean False, run stamp False)",
+  "seed 0 context s8d18: no evidence from this run (json False, lean False, run stamp False)",
+  "seed 1: MISSING fc6-certs-s1.txt (no evidence from this run)",
+  "seed 1: MISSING fc7-certs-s1.txt (no evidence from this run)",
+  "seed 1 context s8d3: no evidence from this run (json False, lean False, run stamp False)",
+  "seed 1 context s8d18: no evidence from this run (json False, lean False, run stamp False)"
+ ],
+ "ALL_OK": false
+}
