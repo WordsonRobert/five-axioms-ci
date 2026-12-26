@@ -74,7 +74,7 @@ def levels(g: dict[str, list[str]]) -> list[list[str]]:
 
 FC7_ROOTS = ("DLit", "KW", "A.Agg", "A.VAgg", "A.DT", "KW2")
 MODE_SEEDS = {"diag": (0, 1), "look1": (0, 1), "conf": (2, 3, 4)}
-MAX_WAVES = 12
+MAX_WAVES = 24          # generic waves (FC-CI-SPLIT-2) + seed waves; must match NW of the workflow
 SHARD_S = 1200          # target local CPU-seconds per shard (local and GitHub runner speed measured equal: FC-CI-SPLIT)
 MERGE_S = 1800          # consecutive levels are merged into one single-job wave while their total stays below this
 MAX_SHARDS = 48
@@ -86,10 +86,20 @@ COST = [(r"\.H_\w+_\d$|\.V_\w+_\d$", 35), (r"\.(R|NX)_\d+$", 70), (r"\.(E|EZ|ES|
 SERIAL = re.compile(r"\.A\.D_(nRa|nPR|sR|nEt)")   # up to 6.2 GB each: compiled one at a time (as fc7_ctx.sh does)
 
 
+GENERIC_COST = [(r"^FiveAxioms\.A8\.(S\d+\.)?Data$", 1300), (r"^FiveAxioms\.(Defs|FC\.Kron|FC\.KVec)$", 120)]
+# FC-CI-SPLIT-2: generic modules, local seconds x 1.5 (measured 2026-12-26 on the pushed commit: A8 data 845-847 s, Defs 79 s,
+# KVec 78 s, Kron 67 s, every other generic module <= 20 s)
+
+
 def cost(m: str) -> int:
     for pat, c in COST:
         if re.search(pat, m):
             return c
+    if not re.search(r"\.FC\.T\d+\.", m):          # a generic module
+        for pat, c in GENERIC_COST:
+            if re.search(pat, m):
+                return c
+        return 30
     return 180
 
 
@@ -121,6 +131,24 @@ def generic_mods(mode: str) -> list[str]:
     if fc7:
         g |= {f"FiveAxioms.FC.{p.stem}" for p in (LEAN / "FiveAxioms/FC").glob("K*.lean")}
     return sorted(g)
+
+
+def generic_graph(mode: str) -> dict[str, list[str]]:
+    """FC-CI-SPLIT-2: DAG of every FiveAxioms module the seed trees import (the closure of generic_mods), compiled in
+    planned waves like the seed modules instead of one `lake build` in the plan job (run 51941684243: the plan job
+    reached its 120-minute limit there, before uploading the plan)."""
+    g: dict[str, list[str]] = {}
+    st = generic_mods(mode)
+    while st:
+        m = st.pop()
+        if m in g:
+            continue
+        im = imports(m)
+        if im is None:
+            raise SystemExit(f"plan: generic module {m} has no source")
+        g[m] = [x for x in im if x.startswith("FiveAxioms.")]
+        st += g[m]
+    return g
 
 
 def waves_of(g: dict[str, list[str]]) -> list[list[list[list[str]]]]:
@@ -157,15 +185,24 @@ def plan(outdir: Path, mode: str) -> None:
     outdir.mkdir(parents=True, exist_ok=True)
     fc7 = mode != "conf"
     info: dict[str, object] = {"mode": mode, "seeds": list(MODE_SEEDS[mode]), "fc7": fc7, "waves": {}, "modules": {}}
-    per_wave: list[list[dict[str, int]]] = [[] for _ in range(MAX_WAVES)]
+    per_wave: list[list[dict[str, object]]] = [[] for _ in range(MAX_WAVES)]
+    G = waves_of(generic_graph(mode))
+    off = len(G)
+    info["generic_modules"] = sorted(generic_graph(mode))
+    info["generic_waves"] = [[sum(cost(m) for L in sh for m in L) for sh in w] for w in G]
+    for w, shards in enumerate(G):
+        for k, sh in enumerate(shards):
+            (outdir / f"sg-w{w}-k{k}.txt").write_text("".join(" ".join(L) + "\n" for L in sh))
+            per_wave[w].append({"seed": "g", "shard": k})
     for s in MODE_SEEDS[mode]:
         g, _ = stage_graph(s, fc7)
         W = waves_of(g)
-        if len(W) > MAX_WAVES:
-            raise SystemExit(f"plan: seed {s} needs {len(W)} waves > MAX_WAVES {MAX_WAVES}")
+        if off + len(W) > MAX_WAVES:
+            raise SystemExit(f"plan: {off} generic + {len(W)} seed-{s} waves > MAX_WAVES {MAX_WAVES}")
         info["modules"][str(s)] = sorted(g)                          # type: ignore[index]
         info["waves"][str(s)] = [[sum(cost(m) for L in sh for m in L) for sh in w] for w in W]  # type: ignore[index]
-        for w, shards in enumerate(W):
+        for w0, shards in enumerate(W):
+            w = off + w0
             for k, sh in enumerate(shards):
                 (outdir / f"s{s}-w{w}-k{k}.txt").write_text("".join(" ".join(L) + "\n" for L in sh))
                 per_wave[w].append({"seed": s, "shard": k})

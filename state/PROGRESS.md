@@ -301,3 +301,8 @@ Files: results/explain/fc1-ceiling-s{0,1}.json, script analysis/fc1_ceiling.py.
 - Plan/wave workflow, evidence-only summary, audit and wave stages.
 - Tested locally: plan, audit (seed 1: 541 modules, standard axioms), summary on partial evidence, one wave shard.
 - FC7 local costs measured on seed 1 under load: DLit 487 s, KW 73 s, L3 18 s, Q30 145 s, Q61 138 s, AggQ 8 s, AggS0 178 s, Agg 162 s, V30 81 s, VAgg 3 s, D_hal 44 s, D_nPR 321 s.
+- **2026-12-26:** the author pushed the FC-CI-SPLIT bundle (five-axioms-ci main 2cd1273, from main-repo caa461e) and dispatched fc7-audit in mode diag. I am monitoring it read-only through the results branch.
+- **2026-12-26, diag run 51941684243 failed: nothing compiled.**
+  - The plan job spent its 120-minute limit in the generic `lake build` and never uploaded the `plan` artifact, so both wave-0 jobs failed at download.
+  - **FC-CI-SPLIT-2 (CI tooling only, in AMENDMENTS):** the generic modules now run as planned `lean -o` waves. The waves are gated on the plan job succeeding, and the uploads fail when a file is missing.
+  - Local imitation of the job chain (generic waves 0–2 and seed 0 wave 3, each a fresh tree that installs only earlier shard tarballs): every module exited 0.

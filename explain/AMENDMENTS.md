@@ -602,3 +602,29 @@ The other five H frames stay at most 0.04 of their radius on every seed.
 
   The other generators are unchanged at HEAD. fc_noflat.py's hash differs from the one in the regression evidence (1db307c1…) only by its docstring, which now states the run order.
 - The same hashes are in the ledger entry `"prep": "FC-CONF-PREP"`.
+
+### FC-CI-SPLIT-2 (CI tooling only; 2026-12-26)
+**What happened.** The FC-CI-SPLIT diag run 51941684243 (five-axioms-ci 2cd1273, from caa461e) failed without compiling anything:
+- Both wave-0 jobs stopped at "download plan": `Artifact not found for name: plan` (job log, relayed by the author).
+- The plan job never reached its upload steps. It wrote its wave outputs, then spent its 120-minute limit in the generic `lake build` step.
+- Every later job was skipped. The summary refused, listing all 8 missing items as MISSING EVIDENCE. No committed log was counted.
+
+**Measured locally (fresh clone of 2cd1273, the wave stage itself).**
+- The 53 generic FiveAxioms modules compile in 2,080 CPU-s with `lean -o`, all exit 0.
+- A8.Data takes 845 s and A8.S1.Data 847 s. Defs, KVec and Kron take 67–79 s each; every other generic module takes ≤ 20 s.
+- So the 2 hours were not compile time. A `lake build` over these roots goes through lake. analysis/fc6_certs.sh already records the reason to avoid that: lake re-reports the non-module Defs.lean once per import path.
+- Wave 0 of seed 0 (Frames, KW, KW2) compiles in 38–87 s per module through the CI wave stage.
+
+**Fix (CI tooling only; no statement, E, dsl.py, e_mirror.py or pinned file touched).**
+1. The plan job builds nothing. analysis/fc7_ci.py `generic_graph` adds every FiveAxioms module the seed trees import as its own planned waves, with job artifacts `ob-sg-*`. These run before the seed waves and compile with `lean -o` exactly like the seed modules.
+   - Generic costs come from the measurement above, ×1.5 (`GENERIC_COST`).
+   - Diag plan: 3 generic waves (the two A8 data modules each get their own shard), then the 10 seed waves per seed. MAX_WAVES = NW = 24.
+2. Every seed-wave and final job installs `ob-sg-*` and then its own seed's `ob-s<seed>-*` artifacts.
+3. Waves and final run only if `needs.plan.result == 'success'`. A failed or timed-out plan job can no longer start waves.
+4. The plan and shard uploads use `if-no-files-found: error`.
+5. A job that ends before compiling writes `NO MODULES COMPILED - job <status> before its compile step (wave, seed, shard)`, which goes into kbuild_all.txt.
+6. The Tools step installs `time` and `zstd` whenever either is missing.
+7. The workflow generator is now in the repository (analysis/fc7_ci_wf.py) and reproduces the YAML byte for byte.
+
+The summary and packaging rules of FC-CI-SPLIT are unchanged: only this run's evidence counts, and missing evidence fails the run.
+**Dispatch order unchanged:** diag must pass, then the author's OK, then look1 with prep_run_id.
