@@ -1,0 +1,43 @@
+{
+ "mode": "diag",
+ "istar": 56,
+ "seeds": {
+  "0": {
+   "contexts": 2,
+   "ok": 0,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": false,
+     "lean": false,
+     "ok": false
+    },
+    {
+     "tag": "s8d18",
+     "json": false,
+     "lean": false,
+     "ok": false
+    }
+   ]
+  },
+  "1": {
+   "contexts": 2,
+   "ok": 0,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": false,
+     "lean": false,
+     "ok": false
+    },
+    {
+     "tag": "s8d18",
+     "json": false,
+     "lean": false,
+     "ok": false
+    }
+   ]
+  }
+ },
+ "ALL_OK": false
+}
