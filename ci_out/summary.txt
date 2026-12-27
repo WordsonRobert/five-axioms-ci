@@ -1,0 +1,2 @@
+{"0": {"fc6_audit": "ok", "fc7_audit": "ok", "contexts": 2, "contexts_ok": 2, "ok": true}, "1": {"fc6_audit": "ok", "fc7_audit": "ok", "contexts": 2, "contexts_ok": 2, "ok": true}}
+ALL_OK True

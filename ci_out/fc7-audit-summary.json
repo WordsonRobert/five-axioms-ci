@@ -1,0 +1,84 @@
+{
+ "mode": "diag",
+ "istar": 56,
+ "run_id": "52008167536",
+ "audit_run_id": "52008167536",
+ "seeds": {
+  "0": {
+   "fc6_audit": "ok",
+   "fc7_audit": "ok",
+   "contexts": 2,
+   "contexts_ok": 2,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": true,
+     "lean": true,
+     "this_run": true,
+     "imax": 56,
+     "positions_ok": 56,
+     "fallback": [],
+     "doc": 3,
+     "stream": 8,
+     "errors": false,
+     "ok": true
+    },
+    {
+     "tag": "s8d18",
+     "json": true,
+     "lean": true,
+     "this_run": true,
+     "imax": 56,
+     "positions_ok": 56,
+     "fallback": [
+      24
+     ],
+     "doc": 18,
+     "stream": 8,
+     "errors": false,
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "1": {
+   "fc6_audit": "ok",
+   "fc7_audit": "ok",
+   "contexts": 2,
+   "contexts_ok": 2,
+   "rows": [
+    {
+     "tag": "s8d3",
+     "json": true,
+     "lean": true,
+     "this_run": true,
+     "imax": 56,
+     "positions_ok": 56,
+     "fallback": [
+      56
+     ],
+     "doc": 3,
+     "stream": 8,
+     "errors": false,
+     "ok": true
+    },
+    {
+     "tag": "s8d18",
+     "json": true,
+     "lean": true,
+     "this_run": true,
+     "imax": 56,
+     "positions_ok": 56,
+     "fallback": [],
+     "doc": 18,
+     "stream": 8,
+     "errors": false,
+     "ok": true
+    }
+   ],
+   "ok": true
+  }
+ },
+ "missing": [],
+ "ALL_OK": true
+}
