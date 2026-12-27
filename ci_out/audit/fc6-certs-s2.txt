@@ -1,0 +1,16 @@
+# FC6 certificate audit (2026-12-27), seed 2, run 52153742501
+FiveAxioms.FC.T2.fc5_s2 : ∀ (imax : ℕ),
+  FiveAxioms.X.FC5Stmt FiveAxioms.FC.W.θ2 FiveAxioms.FC.W.V2 FiveAxioms.FC.T2.E2 imax
+'FiveAxioms.FC.T2.fc5_s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+failed to pretty print expression (use 'set_option pp.rawOnError true' for raw representation) : ∀ (imax : ℕ),
+  FiveAxioms.X.FC5MarginStmt FiveAxioms.FC.W.θ2 FiveAxioms.FC.W.V2 FiveAxioms.FC.T2.E2 imax
+'FiveAxioms.FC.T2.fc5m_s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.hyp2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.R_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.P_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.E_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.gramA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.gramV' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.gram1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.gramQ1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T2.gramQV' depends on axioms: [propext, Classical.choice, Quot.sound]

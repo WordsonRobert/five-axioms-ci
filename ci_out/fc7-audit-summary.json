@@ -1,0 +1,22 @@
+{
+ "mode": "conf",
+ "istar": 56,
+ "run_id": "52153742501",
+ "audit_run_id": "52153742501",
+ "seeds": {
+  "2": {
+   "fc6_audit": "ok",
+   "ok": true
+  },
+  "3": {
+   "fc6_audit": "ok",
+   "ok": true
+  },
+  "4": {
+   "fc6_audit": "ok",
+   "ok": true
+  }
+ },
+ "missing": [],
+ "ALL_OK": true
+}
