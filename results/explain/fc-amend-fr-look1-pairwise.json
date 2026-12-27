@@ -1,0 +1,64 @@
+{
+ "0": {
+  "pairs": 10000,
+  "new_lt_old": 0,
+  "equal": 87,
+  "max_increase": 8.328418250186376e-14,
+  "fallback_changed": 0,
+  "crossed_05": 0,
+  "first_failures": [],
+  "coverage_old_new": [
+   0.9035,
+   0.9035
+  ],
+  "cp_lower_old_new": [
+   0.8964203472370671,
+   0.8964203472370671
+  ],
+  "violations_old_new": [
+   0,
+   0
+  ],
+  "fallback_rate_old_new": [
+   0.0087,
+   0.0087
+  ],
+  "covered_old_new": [
+   9035,
+   9035
+  ]
+ },
+ "1": {
+  "pairs": 10000,
+  "new_lt_old": 0,
+  "equal": 68,
+  "max_increase": 5.3630277302429974e-14,
+  "fallback_changed": 0,
+  "crossed_05": 0,
+  "first_failures": [],
+  "coverage_old_new": [
+   0.9123,
+   0.9123
+  ],
+  "cp_lower_old_new": [
+   0.9055055106332826,
+   0.9055055106332826
+  ],
+  "violations_old_new": [
+   0,
+   0
+  ],
+  "fallback_rate_old_new": [
+   0.0068,
+   0.0068
+  ],
+  "covered_old_new": [
+   9123,
+   9123
+  ]
+ },
+ "GO_old_new": [
+  true,
+  true
+ ]
+}

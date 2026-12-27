@@ -1921,7 +1921,11 @@ jobs:
           retention-days: 7
       - name: Audit files
         if: always()
-        run: mkdir -p aud && cp results/explain/fc6-certs-s${{ matrix.seed }}.txt results/explain/fc7-certs-s${{ matrix.seed }}.txt aud/ 2>/dev/null; ls aud
+        run: |
+          mkdir -p aud
+          cp results/explain/fc6-certs-s${{ matrix.seed }}.txt aud/ || { echo "MISSING FC6 AUDIT FILE (seed ${{ matrix.seed }})"; exit 1; }
+          if [ "${{ inputs.mode }}" != conf ]; then cp results/explain/fc7-certs-s${{ matrix.seed }}.txt aud/ || { echo "MISSING FC7 AUDIT FILE (seed ${{ matrix.seed }}, mode ${{ inputs.mode }})"; exit 1; }; fi
+          ls aud
       - uses: actions/upload-artifact@v4
         if: always()
         with:

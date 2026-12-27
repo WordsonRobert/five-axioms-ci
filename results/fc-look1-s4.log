@@ -1,0 +1,14 @@
+[    2.4s] seed 4: identical sample already in the ledger: rerun logged
+[   16.0s] seed 4: mirror loaded (Bfb = 60.7732); evaluating 10000 pairs on 4 processes
+[  478.6s]   seed 4: 1000 pairs, 463s
+[  915.4s]   seed 4: 2000 pairs, 899s
+[ 1335.5s]   seed 4: 3000 pairs, 1320s
+[ 1772.9s]   seed 4: 4000 pairs, 1757s
+[ 2220.9s]   seed 4: 5000 pairs, 2205s
+[ 2656.5s]   seed 4: 6000 pairs, 2640s
+[ 3094.5s]   seed 4: 7000 pairs, 3079s
+[ 3519.7s]   seed 4: 8000 pairs, 3504s
+[ 3956.5s]   seed 4: 9000 pairs, 3940s
+[ 4384.1s]   seed 4: 10000 pairs, 4368s
+[ 4395.1s] seed 4: coverage 0.9464 (9464/10000), CP lower 0.9409 (alpha 0.01), violations 0, fallback 0.0024
+[ 4395.1s] wrote results/fc-look1-s4.json

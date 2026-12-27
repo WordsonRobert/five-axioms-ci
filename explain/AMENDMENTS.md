@@ -863,3 +863,119 @@ Worst |deviation| / radius per table, from recorders inserted before each self-c
   - With no draw in the ledger, it refuses in the same way. It never draws.
 - **mypy:** one more `no-untyped-call` on the existing `log` lambda (26 → 27). The same pattern already occurs 5 times in main(); analysis/ is not in the strict mypy gate.
 - **results/fc-look1-s01.json, before the patch:** sha256 0bbd4adb8675c7a568e84556d0f9e3b520a8ffad2d8f5e9bf88b3df9fda578c2. The after-value is recorded when the re-evaluation finishes.
+
+**FC-AMEND-FR step 4: look 1 re-evaluated under the amendment, 2026-12-26/27. DECISION stream.**
+- **What ran:** `fc_look.py --look 1 --seeds 0 1 --jobs 4 --reeval FC-AMEND-FR` at code commit 01e4362, on the ledgered samples. Ledger events `reeval` record sample_sha256 46ebdc3c… (seed 0) and b4a6e1c5… (seed 1); both match the draw rows.
+- **Same α (0.01), same pairs.** This is not a new look.
+- **Outputs:**
+  - results/fc-look1-s01-FC-AMEND-FR.json, sha256 3c57a992…
+  - results/explain/fc-amend-fr-look1-pairwise.json, sha256 9f2e4d92…
+- **results/fc-look1-s01.json was unchanged:** sha256 before and after the run is 0bbd4adb8675c7a568e84556d0f9e3b520a8ffad2d8f5e9bf88b3df9fda578c2.
+- **Pairwise check (step 2, look-1 half): new exact E ≥ old exact E on all 20,000 pairs.**
+  - Pairs with new E < old E: 0.
+  - Pairs with equal E: 87 (seed 0) and 68 (seed 1). These are exactly the fallback pairs (E = Bfb).
+  - Largest increase: 8.3e-14 (seed 0) and 5.4e-14 (seed 1).
+  - Fallback status changed on 0 pairs, and no pair crossed 0.5.
+
+| seed | coverage old / new | CP lower old / new | violations | fallback rate |
+|---|---|---|---|---|
+| 0 | 0.9035 / 0.9035 | 0.89642 / 0.89642 | 0 / 0 | 0.0087 / 0.0087 |
+| 1 | 0.9123 / 0.9123 | 0.90551 / 0.90551 | 0 / 0 | 0.0068 / 0.0068 |
+
+The GO verdict is GO under both readings.
+- **Strict reading:** GO, with tables that failed the Fr self-check.
+- **Amended reading:** GO, with valid tables. Certification still needs the diag run (52008167536) to kernel-check T0/T1 and fc5_s0/s1.
+
+**Step 5 has started.** Seed 2 runs on its ledgered sample. Its ledger event reads `rerun`: the sample was drawn and ledgered before the fix, and no E had ever been computed for it.
+
+**FC-AMEND-FR step 5: infrastructure rerun, 2026-12-27.**
+- **What happened:** attempt 1 (`fc_look.py --look 1 --seeds 2 3 4` at code commit 01e4362) was killed when the container restarted. Seed 4 was being evaluated at the time.
+  - Seeds 2 and 3 had finished, but only in the log. The result JSON is written at the end, so no result file was written.
+  - The log is kept as results/fc-look1-s234-attempt1-killed.log.
+  - Seeds 3 and 4 had been drawn and ledgered before any E: sample_sha256 3b72c784… for seed 3 and cf627c2a… for seed 4.
+- **Attempt 2:** the identical command, at the identical code commit 01e4362 (tree clean, freeze verify OK G1 345), on the identical ledgered samples. Each seed logs a ledger `rerun` event. This follows the GO rule: "Rerunning identical code on the identical sample after an infrastructure failure is fine; log it."
+- **Attempt 1 results logged before it was killed:**
+  - seed 2: coverage 0.9398, CP lower 0.9340, 0 violations, fallback 0.0033;
+  - seed 3: coverage 0.8728, CP lower 0.8649, 0 violations, fallback 0.0185.
+  - Attempt 2 must reproduce these exactly. The evaluation is deterministic.
+- **Attempt 2** was killed by a second container restart during seed 3 (log: results/fc-look1-s234-attempt2-killed.log). Before that, it reproduced seed 2 exactly: coverage 0.9398, CP lower 0.9340, 0 violations, fallback 0.0033.
+- **Attempt 3:** the same code and the same samples, run as one invocation per seed (`--seeds 3`, then `--seeds 4`, then `--seeds 2`), so a restart costs at most one seed.
+  - Outputs are results/fc-look1-s{2,3,4}.json.
+  - Each seed's evaluation is independent: same stream, rng, α and mirror. Splitting the invocation changes nothing in the procedure; only the output file names differ.
+  - Each seed again logs a ledger `rerun` event.
+
+### CI evidence for FC-AMEND-FR (runs #4 conf and #5 diag, snapshot cd0327f = local 01e4362)
+**Author decision, verbatim (2026-12-27):**
+
+> Look1: OK. I've dispatched fc7-audit with mode = look1, prep_run_id = 52008167536, on the current commit. Monitor it read-only and report when the results branch lands.
+>
+> Conf: record run #4 as evidence in AMENDMENTS. All kernel checks and axiom audits passed; the red final jobs come from the "Audit files" packaging bug. The fix is approved (CI tooling only): always copy the FC6 file and fail loudly if it's missing; copy the FC7 file only when mode ≠ conf, and fail loudly if it's missing in those modes. Push it only after look1 finishes, then give me the bundle and dispatch steps for a clean conf re-run. The paper cites the clean run; #4 stays in the record.
+
+**Run 52008167536 (#5, mode diag): green.** Results branch ci/fc7-diag-results-52008167536-1.
+- **Modules:** 1,135 compiled, all EXIT 0. That is 541 per seed for T0 and T1, as planned.
+- **Axiom audits:** fc6-certs-s0/s1 (11 theorems each, including fc5_s0 and fc5_s1) and fc7-certs-s0/s1 (5 each) depend only on [propext, Classical.choice, Quot.sound]. Each file is stamped with run 52008167536.
+- **Contexts:** 2 stream-8 contexts per seed (doc 3 and doc 18). Lean E = mirror E at all 56 positions, and ALL_OK is true.
+- **Result:** seeds 0 and 1 under FC-AMEND-FR are CI-checked. The re-pinned T0/T1 tables and the re-proved fc5_s0/fc5_s1 use standard axioms only.
+
+**Run 52008148189 (#4, mode conf): evidence complete and passing; the final jobs are red because of a packaging bug.** Results branch ci/fc7-conf-results-52008148189-1.
+- **Modules:** 1,158 compiled, all EXIT 0. That is 372 per seed for T2, T3 and T4, as planned.
+- **Axiom audits:** fc6-certs-s2/s3/s4 (11 theorems each, including fc5_s2, fc5_s3 and fc5_s4) depend only on [propext, Classical.choice, Quot.sound], with no error or sorryAx. Each file is stamped with run 52008148189.
+- **Summary:** fc7-audit-summary.json has ALL_OK true, with nothing missing.
+- **Independent check:** I re-checked all 7 audit files from runs #4 and #5 locally. They contain no other axioms, no error and no sorryAx.
+- **Why the final jobs are red:** the step "Audit files" runs `cp …/fc6-certs-sS.txt …/fc7-certs-sS.txt aud/ 2>/dev/null; ls aud` under the runner's `bash -e`. Conf mode writes no fc7 file, so cp exits 1 after it has copied the fc6 file, and the step fails. The next step (`if: always()`) still uploaded the fc6 file.
+- **Not a failure:** the "failed to pretty print expression" line printed for `#check @fc5m_s<S>` is a display message. It also appears in diag's passing audit.
+- **Status:** seeds 2, 3 and 4 are CI-checked on this evidence. Run #4 stays in the record. The paper cites the clean conf re-run made after the fix (FC-CI-SPLIT-4).
+
+**FC-AMEND-FR step 5: seeds 2–4 confirmation, DECISION stream, look 1, α = 0.01, code 01e4362.** Attempt 3 completed every seed.
+- **Samples:** each seed's sample_sha256 equals its single ledger `draw` row.
+  - seed 2: 57c1e7aa…, drawn before the fix; E was never computed before FC-AMEND-FR;
+  - seed 3: 3b72c784…, drawn after the fix;
+  - seed 4: cf627c2a…, drawn after the fix.
+- **Ledger events per seed:**
+  - seed 2: draw, then 3 reruns (attempts 1, 2 and 3);
+  - seed 3: draw, then 2 reruns;
+  - seed 4: draw, then 1 rerun.
+- **Reproducibility:** attempt 3 reproduced every earlier completed result exactly.
+  - seed 2 matched attempts 1 and 2;
+  - seed 3 matched attempt 1.
+
+| seed | coverage | CP lower (α 0.01) | violations | fallback rate | result file (sha256) |
+|---|---|---|---|---|---|
+| 2 | 0.9398 (9,398/10,000) | 0.93404 | 0 | 0.0033 | results/fc-look1-s2.json (26578eaf…) |
+| 3 | 0.8728 (8,728/10,000) | 0.86485 | 0 | 0.0185 | results/fc-look1-s3.json (5caeb1da…) |
+| 4 | 0.9464 (9,464/10,000) | 0.94093 | 0 | 0.0024 | results/fc-look1-s4.json (bbb4c1b1…) |
+
+**Scoring, with the reading reported to the author on 2026-12-27.** A seed fails confirmation if any of these holds:
+- its CP lower bound at α₁ is ≤ 0.80, the GO criterion applied per seed;
+- it has any violation;
+- its tables or fc5 instance fail a kernel check.
+
+**Result:** 0 of 3 seeds fail, so B4 is not triggered.
+- **Kernel checks:** CI-checked by run 52008148189 (#4). All 372 modules per seed compiled, and fc5_s2, fc5_s3 and fc5_s4 use standard axioms only. The clean conf re-run under FC-CI-SPLIT-4 is pending; the paper cites it.
+- **Gold-checking** (`kernel-checked` in the paper) is a separate later step.
+- **Strict reading:** the procedure as originally frozen gives B4, because the Fr self-check fails on seeds 3 and 4. The paper reports both readings with the full diagnosis (FC-AMEND-FR, guardrail 7).
+
+### FC-CI-SPLIT-4: "Audit files" step (author-approved 2026-12-27, CI tooling only)
+- **What changed:** the step `cp …fc6… …fc7… aud/ 2>/dev/null; ls aud` is replaced by:
+  - copy fc6-certs-s<S>.txt every time, and fail with "MISSING FC6 AUDIT FILE" if it is missing;
+  - copy fc7-certs-s<S>.txt only when `inputs.mode != conf`, and fail with "MISSING FC7 AUDIT FILE" if it is missing there.
+- **Where:** generated by analysis/fc7_ci_wf.py. The workflow diff is that one step only, and the YAML still has 28 jobs.
+- **Tests:** the four cases were tested under `bash -e`:
+  - conf with fc6 only: exit 0;
+  - conf without fc6: exit 1;
+  - diag without fc7: exit 1;
+  - look1 with both: exit 0.
+- **No effect on proofs:** E, dsl.py, e_mirror.py, the statements and the pinned files are untouched.
+- **Push:** only after the look1 run on cd0327f has finished, so its reuse of the diag tree is not affected. Then comes the clean conf re-run that the paper cites.
+
+### FC7 kernel audit, look 1, on the FC-AMEND-FR tables: run 52108999046 (#6), green
+- **Run:** mode look1 with prep_run_id 52008167536 (diag #5), on snapshot cd0327f = local 01e4362. Results branch ci/fc7-look1-results-52108999046-1.
+- **Contexts:** 128, which is the 64 documents of `fc_look.audit_docs(1)` (picked by h_1) for each of seeds 0 and 1, with all positions 1…56.
+  - Each context is kernel-checked in this run; every `.run` file reads 52108999046.
+  - The summary has contexts_ok 64 per seed, the fc6 and fc7 audits ok, ALL_OK true, and nothing missing.
+- **Independent local check of every file on the branch:**
+  - The tag set equals audit_docs(1) for both seeds.
+  - All 7,168 Lean theorems `Es … cc i = min (n / 2^64) (Bfb θ)` carry exactly the n in the twin JSON (`epos`).
+  - The 53 positions where Lean's E is `Bfb` are exactly the JSON's fallback positions; there are 0 disagreements.
+  - Every theorem depends only on [propext, Classical.choice, Quot.sound], and no file contains error or sorryAx.
+- **Result:** the FC7 criterion is met on the amended T0/T1 tables, labelled CI-checked. Lean-evaluated E equals twin E exactly, as rationals, on all 64 contexts per seed.

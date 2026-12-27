@@ -316,3 +316,11 @@ Files: results/explain/fc1-ceiling-s{0,1}.json, script analysis/fc1_ceiling.py.
 - **T0/T1:** 8 pinned files are regenerated in scratch and await the author's re-pin.
 - **Not done:** seeds 3 and 4 not drawn; no seed 2–4 E computed.
 - **Diag run 51985781989:** failed on an elan download flake (`lake: command not found`). Fixed in FC-CI-SPLIT-3.
+
+## 2026-12-27: FC-AMEND-FR steps 4–5 complete (DECISION stream; details in AMENDMENTS)
+- **Re-pin and patch:** FC-PIN-3 re-pin applied (345 files), plus `fc_look --reeval`.
+- **Step 4:** look 1 re-evaluated on the same samples. GO under both readings. Coverage and CP bound are unchanged. Exact E: new ≥ old on all 20,000 pairs.
+- **Step 5:** seeds 2, 3 and 4 have CP lower bounds 0.934, 0.865 and 0.941, all with 0 violations. 0 of 3 fail, so no B4 under the amended reading. The strict reading gives B4.
+- **CI:** diag #5 is green, so seeds 0 and 1 are CI-checked. Conf #4 evidence passed, with its final jobs red from the Audit-files packaging bug.
+- **Next:** FC-CI-SPLIT-4 fix, then a clean conf re-run. look1 (prep 52008167536) is running.
+- **Infrastructure:** step 5 needed 3 attempts because of container restarts. All attempts used identical code and samples, and are logged.
