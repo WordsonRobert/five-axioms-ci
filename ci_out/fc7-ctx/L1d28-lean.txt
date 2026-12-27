@@ -1,0 +1,225 @@
+# FC7 context L1d28 (2026-12-27)
+FiveAxioms.FC.T0.C.XL1d28.E1 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 1 =
+  min (↑30834794656419164 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E1' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E2 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 2 =
+  min (↑189650365773619824 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E2' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E3 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 3 =
+  min (↑146031439987543054 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E3' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E4 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 4 =
+  min (↑798178159104248331 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E4' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E5 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 5 =
+  min (↑1340442465594638529 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E5' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E6 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 6 =
+  min (↑386151474775497655 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E6' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E7 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 7 =
+  min (↑152809072801245544 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E7' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E8 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 8 =
+  min (↑304397074302806287 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E8' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E9 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 9 =
+  min (↑1205562435751450221 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E9' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E10 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 10 =
+  min (↑799259174341393357 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E10' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E11 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 11 =
+  min (↑630344209702506410 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E11' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E12 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 12 =
+  min (↑875888636384688195 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E12' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E13 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 13 =
+  min (↑2263843043671432043 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E13' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E14 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 14 =
+  min (↑4212316230989994019 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E14' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E15 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 15 =
+  min (↑3428721839332506698 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E15' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E16 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 16 =
+  min (↑538137721498633822 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E16' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E17 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 17 =
+  min (↑1427199762389431280 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E17' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E18 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 18 =
+  min (↑269687729127410439 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E18' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E19 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 19 =
+  min (↑1540771538819860048 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E19' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E20 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 20 =
+  min (↑419912381105963922 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E20' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E21 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 21 =
+  min (↑216905527698137023 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E21' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E22 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 22 =
+  min (↑702217973707674587 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E22' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E23 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 23 =
+  min (↑894038356688169503 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E23' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E24 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 24 =
+  min (↑10700963504888870645 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E24' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E25 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 25 =
+  min (↑335278311573716754 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E25' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E26 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 26 =
+  min (↑473846483939427509 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E26' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E27 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 27 =
+  min (↑305752344980229790 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E27' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E28 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 28 =
+  min (↑605989108528871339 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E28' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E29 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 29 =
+  min (↑124627654146126215 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E29' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E30 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 30 =
+  min (↑124830811711588825 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E30' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E31 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 31 =
+  min (↑384864215226794402 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E31' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E32 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 32 =
+  min (↑326962816275276311 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E32' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E33 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 33 =
+  min (↑1375688463207663178 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E33' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E34 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 34 =
+  min (↑4804154283832625405 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E34' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E35 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 35 =
+  min (↑417290616295542987 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E35' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E36 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 36 =
+  min (↑877397118294557516 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E36' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E37 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 37 =
+  min (↑841688806178133537 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E37' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E38 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 38 =
+  min (↑1497416680771022140 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E38' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E39 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 39 =
+  min (↑2095020131341088104 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E39' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E40 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 40 =
+  min (↑41470816158728061669 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E40' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E41 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 41 =
+  min (↑10342360992146670333 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E41' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E42 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 42 =
+  min (↑8011344867662119408 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E42' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E43 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 43 =
+  min (↑568561700477427333 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E43' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E44 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 44 =
+  min (↑1220984104454129746 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E44' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E45 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 45 =
+  min (↑1345187169137770029 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E45' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E46 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 46 =
+  min (↑2468073232154522280 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E46' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E47 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 47 =
+  min (↑4491147243338203971 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E47' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E48 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 48 =
+  min (↑722755897914778515 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E48' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E49 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 49 =
+  min (↑4796365158247063578 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E49' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E50 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 50 =
+  min (↑1191089282369708217 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E50' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E51 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 51 =
+  min (↑709319730314919919 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E51' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E52 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 52 =
+  min (↑1580401524181508986 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E52' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E53 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 53 =
+  min (↑1623468973472913479 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E53' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E54 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 54 =
+  min (↑187193466625285813925 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E54' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E55 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 55 =
+  min (↑65690842788722547504 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E55' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveAxioms.FC.T0.C.XL1d28.E56 : FiveAxioms.FC.Ev.Es 64 FiveAxioms.FC.W.θ0 FiveAxioms.FC.W.V0 8 FiveAxioms.FC.T0.D0
+    FiveAxioms.FC.T0.C.XL1d28.cc 56 =
+  min (↑19599230788572197284 / 2 ^ 64) (FiveAxioms.FC.Ev.Bfb FiveAxioms.FC.W.θ0)
+'FiveAxioms.FC.T0.C.XL1d28.E56' depends on axioms: [propext, Classical.choice, Quot.sound]

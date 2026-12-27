@@ -1,0 +1,6 @@
+# FC7 certificate audit (2026-12-26), seed 0, run 52008167536
+'FiveAxioms.FC.T0.DLit.DL_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T0.A.t_qtok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T0.A.t_qpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T0.A.t_atomsOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveAxioms.FC.T0.A.hV' depends on axioms: [propext, Classical.choice, Quot.sound]

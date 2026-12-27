@@ -1,0 +1,1 @@
+context L1d6 seed 0 done in 1781s
